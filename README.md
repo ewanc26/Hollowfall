@@ -72,7 +72,7 @@ Language (English, Gàidhlig or Gàidhlig agus Beurla), mouse sensitivity, gamep
 
 ### Where things are saved
 
-Everything the game saves lives in one folder, `~/.ewanc26/hollowfall`:
+Everything the game saves lives in one folder, `~/.local/state/ewanc26/hollowfall` (or `$XDG_STATE_HOME/ewanc26/hollowfall`):
 
 | File | What it holds |
 |---|---|

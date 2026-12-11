@@ -20,6 +20,7 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 ### Changed
 
+- **Saves moved to the XDG state folder.** The data folder is now `$XDG_STATE_HOME/ewanc26/hollowfall` (by default `~/.local/state/ewanc26/hollowfall`). Files in the old `~/.ewanc26/hollowfall` are copied across on the first run, and the old copies are left in place.
 - The replay format is 6: a run now records the pact taken after each completed floor, given back to the simulation between steps on playback exactly as the take was, so a replay of a pact-shaped run verifies. Older files still load (as ghosts) but are unverifiable, and `RunReplay.SimVersion` is 16, so replays recorded before the pacts are not verifiable either.
 - `ShareString.TryDecode` replaces the base64url padding it strips before decoding. A share string whose file length was not a multiple of 3 had none to re-add and was refused; any length now round-trips.
 
