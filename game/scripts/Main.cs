@@ -320,6 +320,7 @@ public partial class Main : Node3D
 
         _hud = new Hud { Name = "Hud", Loc = _loc };
         AddChild(_hud);
+        AddChild(new DonationNotice { Name = "DonationNotice", StatePath = Data.DonationPath });
 
         _menus = new Menus(Settings, SettingsPath, _loc) { Name = "Menus" };
         _menus.SettingsChanged += ApplySettings;
