@@ -70,7 +70,7 @@ public partial class Main : Node3D
     public Menus Menus => _menus;
 
     /// <summary>
-    /// Everything the game saves lives in one folder, ~/.ewanc26/hollowfall (HOLLOWFALL_HOME moves it). The per-file variables
+    /// Everything the game saves lives in one folder, ~/.local/state/ewanc26/hollowfall (HOLLOWFALL_HOME moves it). The per-file variables
     /// HOLLOWFALL_SETTINGS, HOLLOWFALL_RECORDS, HOLLOWFALL_STORY and HOLLOWFALL_RELATIONS still win, and the smoke test uses them.
     /// </summary>
     public static DataHome Data { get; } = DataHome.ForCurrentUser();
