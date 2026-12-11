@@ -4,6 +4,8 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-11
+
 ### Added
 
 - **The twin gate's bar at the crosshair.** The HUD's portal cue kept pace with the Twin Gate: beside the chevron and diamond words the crosshair now carries the bar's own word too, hidden entirely until a third opening actually stands (pact-only space, not clutter for the two-slot game). The smoke test checks all three words in the real scene, matches them to the string table, and that the bar's word stays hidden with only the pair placed.
