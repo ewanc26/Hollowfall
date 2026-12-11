@@ -1,7 +1,8 @@
 namespace Hollowfall.Core.Storage;
 
 /// <summary>
-/// Where everything the game saves lives: one folder, <c>~/.ewanc26/hollowfall</c>, holding the settings, personal bests,
+/// Where everything the game saves lives: one folder, <c>$XDG_STATE_HOME/ewanc26/hollowfall</c> (by default
+/// <c>~/.local/state/ewanc26/hollowfall</c>), holding the settings, personal bests,
 /// replays, story progress and relationships. A file path can still be overridden by its own environment variable (the smoke
 /// test and screenshots use that), and <c>HOLLOWFALL_HOME</c> moves the whole folder. New saved files must get their path from
 /// here, never from the engine's user folder.
@@ -28,14 +29,28 @@ public sealed class DataHome
         _environment = environment ?? System.Environment.GetEnvironmentVariable;
     }
 
-    /// <summary>The folder for this machine and user: HOLLOWFALL_HOME if set, otherwise <c>~/.ewanc26/hollowfall</c>.</summary>
+    /// <summary>
+    /// The folder for this machine and user: HOLLOWFALL_HOME if set, otherwise
+    /// <c>$XDG_STATE_HOME/ewanc26/hollowfall</c> when XDG_STATE_HOME is an absolute path, else <c>~/.local/state/ewanc26/hollowfall</c>.
+    /// </summary>
     public static DataHome ForCurrentUser(Func<string, string?>? environment = null, string? userProfile = null)
     {
         environment ??= System.Environment.GetEnvironmentVariable;
         if (environment(FolderEnvironment) is { Length: > 0 } custom) return new DataHome(custom, environment);
+        string home = HomeFolder(userProfile);
+        string? xdgState = environment("XDG_STATE_HOME");
+        string state = xdgState is { Length: > 0 } && Path.IsPathRooted(xdgState) ? xdgState : Path.Combine(home, ".local", "state");
+        return new DataHome(Path.Combine(state, "ewanc26", "hollowfall"), environment);
+    }
+
+    /// <summary>The folder earlier versions saved into, <c>~/.ewanc26/hollowfall</c>. Copied from once by <see cref="AdoptLegacy"/>.</summary>
+    public static string LegacyFolder(string? userProfile = null) => Path.Combine(HomeFolder(userProfile), ".ewanc26", "hollowfall");
+
+    private static string HomeFolder(string? userProfile)
+    {
         string home = userProfile ?? System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
         if (string.IsNullOrEmpty(home)) home = System.Environment.GetEnvironmentVariable("HOME") ?? Path.GetTempPath();
-        return new DataHome(Path.Combine(home, ".ewanc26", "hollowfall"), environment);
+        return home;
     }
 
     /// <summary>The path of a saved file. A per-file environment variable (for example HOLLOWFALL_SETTINGS) wins when set.</summary>

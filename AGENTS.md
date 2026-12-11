@@ -42,7 +42,7 @@ Agents manipulate the engine through the `godot` MCP server in `.mcp.json` (Codi
 
 ## Saved data
 
-All saved data lives in one folder, `~/.ewanc26/hollowfall` (`Hollowfall.Core.Storage.DataHome`; `HOLLOWFALL_HOME` moves it).
+All saved data lives in one folder, `~/.local/state/ewanc26/hollowfall` (or `$XDG_STATE_HOME/ewanc26/hollowfall`) (`Hollowfall.Core.Storage.DataHome`; `HOLLOWFALL_HOME` moves it).
 
 - A new saved file gets its path from `DataHome` (add a name and a path property there, and an optional per-file environment variable for tests). Never write to Godot's `user://` folder or any other place.
 - Save atomically, load defensively (a damaged or hand-edited file must never stop the game), and keep sizes bounded.

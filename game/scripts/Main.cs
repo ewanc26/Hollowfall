@@ -148,8 +148,9 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
-        // Pick up anything an earlier version saved in the engine's own user folder, once.
-        int adopted = Data.AdoptLegacy(ProjectSettings.GlobalizePath("user://"));
+        // Pick up anything an earlier version saved in the engine's own user folder, or in ~/.ewanc26, once.
+        int adopted = Data.AdoptLegacy(ProjectSettings.GlobalizePath("user://"))
+            + Data.AdoptLegacy(DataHome.LegacyFolder());
         if (adopted > 0) GD.Print($"Hollowfall: copied {adopted} saved file(s) into {Data.Root}");
         Settings = GameSettings.Load(SettingsPath);
         _loc = new Loc(Settings.Language);
