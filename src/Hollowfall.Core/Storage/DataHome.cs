@@ -15,6 +15,7 @@ public sealed class DataHome
     public const string Story = "story.json";
     public const string Relations = "relations.json";
     public const string Progression = "progression.json";
+    public const string Donation = "donation.json";
     public const string ReplayFolder = "replays";
 
     private readonly Func<string, string?> _environment;
@@ -50,6 +51,7 @@ public sealed class DataHome
     public string StoryPath => PathOf(Story, "HOLLOWFALL_STORY");
     public string RelationsPath => PathOf(Relations, "HOLLOWFALL_RELATIONS");
     public string ProgressionPath => PathOf(Progression, "HOLLOWFALL_PROGRESSION");
+    public string DonationPath => PathOf(Donation, "HOLLOWFALL_DONATION");
 
     /// <summary>
     /// Copies the files an earlier version kept in another folder (the engine's user folder) into this one, once: a file is
