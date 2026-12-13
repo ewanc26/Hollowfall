@@ -1,0 +1,9 @@
+# The cleanse pickup: a teal drop with a white glint, over a bone dish: clean water against blood.
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+drop__teal = gem(0.08, 0.15) | move(0, 0.2, 0)
+drop__white = gem(0.04, 0.08) | rot(0, 45, 0) | move(0, 0.2, 0)
+drop__bone = frust(0.12, 0.084, 0.04) | move(0, 0.02, 0)
+  | add(revolve([(0.12, -0.008), (0.13, -0.008), (0.13, 0.008), (0.12, 0.008)], segs=6) | rot(-90, 0, 0) | move(0, 0.04, 0))

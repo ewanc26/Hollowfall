@@ -1,0 +1,26 @@
+# The selkie: a seal-woman in a long dark sealskin cloak with a hood, flippered feet and long hair; her eyes glow the colour of the sea.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+# The cloak is a flared cone around the shoulders and hips, so the silhouette is a bell, not a box.
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+torso__seal_grey = box(0.42, 0.5, 0.26, at=(0, 1.0, 0))
+torso__seal_dark = frust(0.36, 0.24, 0.72) | move(0, 1.02, 0)
+torso__seal_dark_light = box(0.44, 0.06, 0.28, at=(0, 1.3, 0))
+
+head__skin = box(0.26, 0.28, 0.26, at=(0, 1.5, 0))
+head__seal_dark = box(0.34, 0.2, 0.32, at=(0, 1.66, 0.02))
+head__hair = box(0.3, 0.14, 0.28, at=(0, 1.56, 0.1))
+  | add(box(0.26, 0.5, 0.08, at=(0, 1.3, 0.14)))
+head__teal = box(0.05, 0.04, 0.02, at=(-0.06, 1.5, -0.135))
+  | add(box(0.05, 0.04, 0.02, at=(0.06, 1.5, -0.135)))
+
+arm_l__seal_grey = box(0.13, 0.26, 0.13, at=(-0.33, 1.3 - 0.12, 0))
+arm_l__skin = box(0.09, 0.26, 0.09, at=(-0.33, 1.3 - 0.38, 0))
+arm_r__seal_grey = box(0.13, 0.26, 0.13, at=(0.33, 1.3 - 0.12, 0))
+arm_r__skin = box(0.09, 0.26, 0.09, at=(0.33, 1.3 - 0.38, 0))
+
+leg_l__seal_grey_light = box(0.15, 0.72, 0.16, at=(-0.11, 0.8 - 0.4, 0))
+leg_l__seal_dark = box(0.18, 0.07, 0.34, at=(-0.11, 0.8 - 0.765, -0.1), rot=(0, 180, 0))
+leg_r__seal_grey_light = box(0.15, 0.72, 0.16, at=(0.11, 0.8 - 0.4, 0))
+leg_r__seal_dark = box(0.18, 0.07, 0.34, at=(0.11, 0.8 - 0.765, -0.1), rot=(0, 180, 0))

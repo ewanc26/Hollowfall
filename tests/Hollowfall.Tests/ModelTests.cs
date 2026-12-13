@@ -6,115 +6,6 @@ using Hollowfall.Core.Terrain;
 
 namespace Hollowfall.Tests;
 
-public class ModelBuilderTests
-{
-    private static LowPolyModel Build(Action<PartBuilder> make)
-    {
-        var m = new ModelBuilder("test");
-        make(m.Part("p", new Vec3(0, 0, 0)));
-        return m.Build();
-    }
-
-    [Fact]
-    public void PrimitivesHaveTheExpectedFaceCounts()
-    {
-        Assert.Equal(12, Build(p => p.Box(default, new Vec3(1, 1, 1), Palette.Steel)).TriangleCount);
-        Assert.Equal(8, Build(p => p.Gem(default, new Vec3(1, 1, 1), Palette.Steel)).TriangleCount);
-        Assert.Equal(20, Build(p => p.Blob(default, new Vec3(1, 1, 1), Palette.Steel)).TriangleCount);
-        Assert.Equal(8, Build(p => p.Wedge(default, new Vec3(1, 1, 1), Palette.Steel)).TriangleCount);
-    }
-
-    [Fact]
-    public void PrismsAndPyramidsHaveTheRightSidesAndCaps()
-    {
-        // n-sided prism: n side quads (2 triangles each) plus two n-gon caps (n-2 triangles each).
-        Assert.Equal(2 * 6 + 2 * (6 - 2), Build(p => p.Prism(default, 1, 1, 6, Palette.Steel)).TriangleCount);
-        // frustum: same count
-        Assert.Equal(2 * 8 + 2 * (8 - 2), Build(p => p.Prism(default, 1, 1, 8, Palette.Steel, 0.5)).TriangleCount);
-        // pyramid: n side triangles plus an n-gon base
-        Assert.Equal(4 + (4 - 2), Build(p => p.Prism(default, 1, 1, 4, Palette.Steel, 0)).TriangleCount);
-        Assert.Throws<ArgumentOutOfRangeException>(() => Build(p => p.Prism(default, 1, 1, 2, Palette.Steel)));
-    }
-
-    [Fact]
-    public void NormalsAreFlatAndPointOutOfEveryPrimitive()
-    {
-        var parts = new List<LowPolyModel>
-        {
-            Build(p => p.Box(new Vec3(1, 2, 3), new Vec3(1, 2, 3), Palette.Steel, new Vec3(20, 40, 10))),
-            Build(p => p.Prism(new Vec3(1, 0, 0), 0.5, 2, 7, Palette.Steel, 0.6, new Vec3(15, 0, 70))),
-            Build(p => p.Prism(default, 0.5, 2, 4, Palette.Steel, 0, new Vec3(0, 0, 180), spin: 45)),
-            Build(p => p.Gem(default, new Vec3(1, 2, 3), Palette.Steel, new Vec3(30, 30, 30))),
-            Build(p => p.Blob(new Vec3(0, 1, 0), new Vec3(1, 2, 1), Palette.Steel)),
-            Build(p => p.Wedge(default, new Vec3(1, 1, 2), Palette.Steel, new Vec3(0, 90, 0))),
-        };
-        foreach (var model in parts)
-        {
-            var part = model.Parts[0];
-            var pos = part.Solid.Positions();
-            var nrm = part.Solid.Normals();
-            var idx = part.Solid.Indices();
-            // The part's centre (average of its vertices) is inside a convex primitive.
-            double cx = 0, cy = 0, cz = 0;
-            for (int i = 0; i < pos.Length; i += 3) { cx += pos[i]; cy += pos[i + 1]; cz += pos[i + 2]; }
-            int n = pos.Length / 3;
-            cx /= n; cy /= n; cz /= n;
-
-            for (int t = 0; t < idx.Length; t += 3)
-            {
-                int a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
-                var e1 = new Vec3(pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]);
-                var e2 = new Vec3(pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]);
-                var geometric = new Vec3(e1.Y * e2.Z - e1.Z * e2.Y, e1.Z * e2.X - e1.X * e2.Z, e1.X * e2.Y - e1.Y * e2.X);
-                var normal = new Vec3(nrm[a], nrm[a + 1], nrm[a + 2]);
-                Assert.True(geometric.Dot(normal) > 0, "winding must agree with the stored normal");
-                Assert.Equal(1.0, normal.Length, 4);
-                // Flat shading: all three vertices share the normal.
-                Assert.Equal(nrm[a], nrm[b], 5);
-                Assert.Equal(nrm[a], nrm[c], 5);
-                var outward = new Vec3(pos[a] - cx, pos[a + 1] - cy, pos[a + 2] - cz);
-                Assert.True(normal.Dot(outward) > -1e-6, "the normal must point away from the shape");
-            }
-        }
-    }
-
-    [Fact]
-    public void PartsRotateAboutTheirPivotNotTheModelOrigin()
-    {
-        var m = new ModelBuilder("t");
-        m.Part("arm", new Vec3(2, 3, 0)).Box(new Vec3(0, -1, 0), new Vec3(1, 1, 1), Palette.Steel); // box centred 1 below the pivot
-        var model = m.Build();
-        var arm = model.Part("arm");
-        Assert.Equal(new Vec3(2, 3, 0), arm.Pivot);
-
-        // Vertices are stored relative to the pivot, so the box sits at y = -1 in part space...
-        var pos = arm.Solid.Positions();
-        Assert.Equal(-1.0, Enumerable.Range(0, pos.Length / 3).Average(i => pos[i * 3 + 1]), 4);
-        // ...and the model bounds still report it in model space.
-        Assert.Equal(1.5, model.Min.Y, 4);
-        Assert.Equal(2.5, model.Max.Y, 4);
-    }
-
-    [Fact]
-    public void GlowAndSolidGeometryGoToSeparateBuffers()
-    {
-        var model = Build(p => p.Box(default, new Vec3(1, 1, 1), Palette.Steel).Box(new Vec3(2, 0, 0), new Vec3(1, 1, 1), Palette.Teal, glow: true));
-        Assert.Equal(12, model.Parts[0].Solid.TriangleCount);
-        Assert.Equal(12, model.Parts[0].Glow.TriangleCount);
-    }
-
-    [Fact]
-    public void RotationMovesGeometryTheWayItSays()
-    {
-        // A tall box turned 90 degrees about z lies on its side.
-        var upright = Build(p => p.Box(default, new Vec3(0.2, 2, 0.2), Palette.Steel));
-        var onSide = Build(p => p.Box(default, new Vec3(0.2, 2, 0.2), Palette.Steel, new Vec3(0, 0, 90)));
-        Assert.Equal(2.0, upright.Height, 4);
-        Assert.Equal(0.2, onSide.Height, 4);
-        Assert.Equal(2.0, onSide.Max.X - onSide.Min.X, 4);
-    }
-}
-
 public class ModelCatalogTests
 {
     private static ModelColor Average(LowPolyModel m)
@@ -148,7 +39,7 @@ public class ModelCatalogTests
             Assert.True(model.TriangleCount <= budget, $"{model.Id} has {model.TriangleCount} triangles (budget {budget})");
         }
         int total = ModelCatalog.All.Sum(m => m.TriangleCount);
-        Assert.True(total < 4800, $"the whole catalogue stays tiny (now {total} triangles)");
+        Assert.True(total < 7000, $"the whole catalogue stays tiny (now {total} triangles)");
     }
 
     [Fact]

@@ -1,0 +1,28 @@
+# The pedlar: a travelling seller in a wide-brimmed hat, with a big pack on his back, a staff and a lantern.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+# The neck and the hat's crown overlap the head, and the staff grows from the left hand.
+units("m")
+
+torso__homespun_dark = box(0.42, 0.56, 0.26, at=(0, 1.14, 0))
+torso__homespun = box(0.3, 0.36, 0.02, at=(0, 0.98, -0.14))
+torso__wood = box(0.4, 0.5, 0.26, at=(0, 1.08, 0.22))
+torso__skin = box(0.1, 0.12, 0.1, at=(0, 1.42, 0))
+
+head__skin = box(0.24, 0.26, 0.24, at=(0, 1.54, 0))
+head__homespun_dark = cyl(0.27, 0.04, segs=6, axis=y, at=(0, 1.67, 0))
+  | add(cyl(0.15, 0.2, segs=6, axis=y, at=(0, 1.77, 0)))
+
+arm_l__homespun = box(0.12, 0.4, 0.12, at=(-0.26, 1.1, 0))
+arm_l__skin = box(0.12, 0.1, 0.12, at=(-0.26, 0.86, 0))
+arm_r__homespun = box(0.12, 0.4, 0.12, at=(0.26, 1.1, 0))
+arm_r__skin = box(0.12, 0.1, 0.12, at=(0.26, 0.86, 0))
+arm_r__eye_amber = box(0.1, 0.14, 0.1, at=(0.26, 0.7, 0))
+
+leg_l__homespun_dark = box(0.15, 0.8, 0.16, at=(-0.1, 0.46, 0))
+leg_l__wood = box(0.16, 0.08, 0.22, at=(-0.1, 0.04, -0.02))
+leg_r__homespun_dark = box(0.15, 0.8, 0.16, at=(0.1, 0.46, 0))
+leg_r__wood = box(0.16, 0.08, 0.22, at=(0.1, 0.04, -0.02))
+
+# The staff, tall enough to lean on, grows from the left hand (its parent). Its pivot is the hand.
+staff__wood = box(0.06, 1.25, 0.06, at=(-0.3, 0.61, 0))
+staff__gold = box(0.1, 0.08, 0.1, at=(-0.3, 1.24, 0))

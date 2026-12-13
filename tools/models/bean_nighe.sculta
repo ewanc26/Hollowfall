@@ -1,0 +1,24 @@
+# The bean nighe: a stooped washerwoman in a green gown and hood, wringing out a pale cloth that glows faintly.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+# The neck runs up into the head and down into the gown, so the head sits on the body.
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+torso__hag_green = frust(0.3, 0.165, 1.0) | move(0, 0.55, 0)
+  | add(box(0.12, 0.3, 0.12, at=(0, 1.15, -0.12)))
+torso__hag_green_light = box(0.34, 0.3, 0.28, at=(0, 0.95, -0.08), rot=(-15, 0, 0))
+
+head__fur_light = box(0.2, 0.22, 0.2, at=(0, 1.35, -0.12))
+head__hag_dark = box(0.3, 0.3, 0.28, at=(0, 1.42, -0.16))
+head__cream = box(0.06, 0.06, 0.02, at=(0, 1.3, -0.12 - 0.115))
+head__teal = box(0.04, 0.03, 0.02, at=(-0.05, 1.37, -0.12 - 0.115))
+  | add(box(0.04, 0.03, 0.02, at=(0.05, 1.37, -0.12 - 0.115)))
+
+arm_l__hag_green = box(0.09, 0.32, 0.09, at=(-0.2, 1.05 - 0.16, -0.05 - 0.1), rot=(-40, 0, 0))
+arm_l__fur_light = box(0.09, 0.08, 0.09, at=(-0.2, 1.05 - 0.3, -0.05 - 0.22))
+arm_r__hag_green = box(0.09, 0.32, 0.09, at=(0.2, 1.05 - 0.16, -0.05 - 0.1), rot=(-40, 0, 0))
+arm_r__fur_light = box(0.09, 0.08, 0.09, at=(0.2, 1.05 - 0.3, -0.05 - 0.22))
+
+cloth__bone = box(0.3, 0.05, 0.22, at=(0, 0.78, -0.38))
+cloth__teal = gem(0.04, 0.06) | move(0, 0.68, -0.38)

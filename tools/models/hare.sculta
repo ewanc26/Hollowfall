@@ -1,0 +1,24 @@
+# The hare: a long-eared brown hare, crouched with big back haunches and ready to bolt.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+# The ears taper up from the head and the haunches overlap the body, so every part is attached.
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+body__fur = box(0.22, 0.24, 0.3, at=(0, 0.25, 0.02))
+  | add(box(0.2, 0.12, 0.16, at=(0, 0.3, 0.1)))
+body__fur_light = box(0.2, 0.1, 0.28, at=(0, 0.19, -0.02))
+  | add(box(0.1, 0.1, 0.08, at=(0, 0.26, 0.22)))
+
+head__fur = box(0.15, 0.15, 0.18, at=(0, 0.36, -0.23))
+  | add(box(0.09, 0.07, 0.06, at=(0, 0.32, -0.29)))
+head__fur_light = box(0.07, 0.07, 0.04, at=(0, 0.33, -0.3))
+head__eye_amber = box(0.025, 0.03, 0.02, at=(-0.045, 0.39, -0.315))
+  | add(box(0.025, 0.03, 0.02, at=(0.045, 0.39, -0.315)))
+
+ear_l__fur_ear = frust(0.028, 0.012, 0.24) | move(-0.04, 0.46, -0.18)
+ear_r__fur_ear = frust(0.028, 0.012, 0.24) | move(0.04, 0.46, -0.18)
+
+leg_l__fur = box(0.08, 0.2, 0.2, at=(-0.1, 0.2 - 0.08, 0.1))
+leg_l__fur_light = box(0.08, 0.05, 0.18, at=(-0.1, 0.2 - 0.18, 0.1 - 0.03))
+leg_r__fur = box(0.08, 0.2, 0.2, at=(0.1, 0.2 - 0.08, 0.1))
+leg_r__fur_light = box(0.08, 0.05, 0.18, at=(0.1, 0.2 - 0.18, 0.1 - 0.03))

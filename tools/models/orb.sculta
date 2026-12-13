@@ -1,0 +1,8 @@
+# The enemy shot: an ember bipyramid core with a hot centre and four small shards turning round it.
+# Every piece is a glow colour, so the shot is drawn unlit.
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+units("m")
+orb__ember = revolve([(0, -0.22), (0.22, 0), (0, 0.22)], segs=6)
+  | add(gem(0.05, 0.08) | move(0.22, 0, 0)) | add(gem(0.05, 0.08) | move(-0.22, 0, 0))
+  | add(gem(0.05, 0.08) | rot(0, 0, 90) | move(0, 0.22, 0)) | add(gem(0.05, 0.08) | rot(0, 0, 90) | move(0, -0.22, 0))
+orb__hot = revolve([(0, -0.13), (0.13, 0), (0, 0.13)], segs=6) | rot(0, 0, 45)

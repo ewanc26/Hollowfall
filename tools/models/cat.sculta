@@ -1,0 +1,47 @@
+# The cat: a Russian Blue on a little stone hearth with a rug, beside a fire pit. A short, dense, silvery blue-grey coat,
+# vivid green eyes in their own part, a wedge head with big wide-set ears and a long tail in two segments.
+# The body is a loaf lying on the rug, so the animation can sit it up about its hips.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+def ell(rx, ry, rz, n=6) = revolve([(0, -1), (0.9, -0.4), (0.9, 0.4), (0, 1)], segs=n) | rot(-90, 0, 0) | scale(rx, ry, rz)
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+def cone_up(r, h, n=6) = revolve([(r, -h / 2), (0, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+# The hearth: a flat stone seat, a rug of dark cloth with a red hem, and two stones at the back to lean on.
+hearth__stone_dark = box(0.7, 0.14, 0.66, at=(0, 0.07, 0.02))
+  | add(box(0.18, 0.14, 0.16, at=(-0.28, 0.21, 0.3), rot=(0, 12, 0)))
+hearth__cat_hem = box(0.6, 0.016, 0.56, at=(0, 0.148, 0.02))
+hearth__cat_cloth = box(0.54, 0.016, 0.5, at=(0, 0.158, 0.02))
+
+# The body (pivot 0, 0.3, 0.2): hips at the back, chest at the front.
+body__coat = ell(0.13, 0.115, 0.3) | move(0, 0.31, 0.02)
+  | add(ell(0.16, 0.13, 0.15) | move(0, 0.3, 0.2))
+
+# Back legs (pivots at x = +-0.13) and front legs (pivots at x = +-0.075, z = -0.2).
+leg_bl__coat = ell(0.065, 0.1, 0.12) | move(-0.13, 0.26, 0.22)
+leg_bl__coat_dark = box(0.07, 0.04, 0.16, at=(-0.13, 0.17, 0.12))
+leg_br__coat = ell(0.065, 0.1, 0.12) | move(0.13, 0.26, 0.22)
+leg_br__coat_dark = box(0.07, 0.04, 0.16, at=(0.13, 0.17, 0.12))
+leg_fl__coat = box(0.064, 0.21, 0.064, at=(-0.075, 0.195, -0.2))
+leg_fl__cat_pad = box(0.074, 0.04, 0.1, at=(-0.075, 0.075, -0.22))
+leg_fr__coat = box(0.064, 0.21, 0.064, at=(0.075, 0.195, -0.2))
+leg_fr__cat_pad = box(0.074, 0.04, 0.1, at=(0.075, 0.075, -0.22))
+
+# The wedge-shaped head, with a gentle smile (pivot 0, 0.4, -0.3, hung from the body).
+head__coat = ell(0.115, 0.095, 0.095) | move(0, 0.4, -0.33)
+head__coat_light = box(0.085, 0.055, 0.07, at=(0, 0.36, -0.415))
+head__cat_nose = box(0.036, 0.026, 0.016, at=(0, 0.385, -0.453))
+  | add(box(0.04, 0.012, 0.012, at=(-0.022, 0.332, -0.448), rot=(0, 0, -22)))
+  | add(box(0.04, 0.012, 0.012, at=(0.022, 0.332, -0.448), rot=(0, 0, 22)))
+
+# Vivid green eyes: their own part so a slow blink can close them.
+eyes__cat_eye = gem(0.022, 0.032) | move(-0.052, 0.42, -0.42)
+  | add(gem(0.022, 0.032) | move(0.052, 0.42, -0.42))
+
+# Large, wide-set ears.
+ear_l__coat = cone_up(0.075, 0.16) | rot(0, 0, 14) | move(-0.075, 0.475 + 0.06, -0.31)
+ear_r__coat = cone_up(0.075, 0.16) | rot(0, 0, -14) | move(0.075, 0.475 + 0.06, -0.31)
+
+# A long, fine tail in two segments, running back along +Z.
+tail_1__coat = revolve([(0.036, -0.14), (0.0317, 0.14)], segs=6) | move(0, 0.32, 0.37 + 0.14)
+tail_2__coat_dark = revolve([(0.032, -0.13), (0.0144, 0.13)], segs=6) | move(0, 0.32, 0.65 + 0.13)

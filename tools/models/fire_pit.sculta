@@ -1,0 +1,28 @@
+# The fire pit: a ring of rough stones, three crossed logs and a flame of glowing gems.
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+# Five rough stones on a ring of radius 0.42, each a little different in height and tone (dark, plain or light).
+# Each stone stands on the ash: its centre is (x, h / 2, z).
+stones__stone_dark = frust(0.13, 0.1014, 0.2) | move(0.41898, 0.1, 0.0293)
+  | add(frust(0.13, 0.1014, 0.22) | move(-0.0293, 0.11, 0.41898))
+stones__stone = frust(0.13, 0.1014, 0.17) | move(-0.26997, 0.085, 0.32174)
+stones__stone_light = frust(0.13, 0.1014, 0.15) | move(0.32174, 0.075, 0.26997)
+  | add(frust(0.13, 0.1014, 0.16) | move(0.26997, 0.08, -0.32174))
+stones__ash = frust(0.36, 0.342, 0.04, n=8) | move(0, 0.02, 0)
+
+# Three logs crossed over the ash, each lying along x and turned about the vertical axis.
+logs__wood_dark = frust(0.0495, 0.055, 0.62) | rot(0, 0, 90) | rot(0,15, 0) | move(0, 0.1, 0)
+  | add(frust(0.0495, 0.055, 0.62) | rot(0, 0, 90) | rot(0,135, 0) | move(0, 0.15, 0))
+logs__charred = frust(0.0495, 0.055, 0.62) | rot(0, 0, 90) | rot(0,75, 0) | move(0, 0.125, 0)
+
+# A few embers glowing where the logs cross.
+embers__hot = gem(0.045, 0.03) | move(0.05, 0.12, 0.03)
+  | add(gem(0.035, 0.025) | move(0, 0.14, -0.08))
+
+# The flame: tall and thin, an ember body, an amber heart and a pale core. The tongues sway apart from it.
+flame__ember = gem(0.11, 0.26) | move(0, 0.32, 0)
+flame__eye_amber = gem(0.07, 0.19) | rot(0, 45, 0) | move(0, 0.27, 0)
+tongue_a__ember = gem(0.06, 0.17) | rot(0, 0, -12) | move(0.1, 0.24, 0.02)
+tongue_b__eye_amber = gem(0.055, 0.15) | rot(0, 0, 14) | move(-0.09, 0.22, -0.05)
