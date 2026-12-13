@@ -46,3 +46,17 @@ In Hollowfall he is hidden on a hill on the surface, holding a branch of yew, an
 - [Fortingall Yew, Historic UK](https://historic-uk.com/CultureUK/Fortingall-Yew)
 
 The popular sites are not scholarly: treat the creature descriptions as common retellings. John Gregorson Campbell's collections of Highland folklore are the standard primary source to check against before the game leans harder on any of them.
+
+## Folklore as mechanics (status)
+
+Each mechanic below is a pure rule in Core, with no damage of its own unless stated. The sources are the traditions already named above.
+
+| Idea | Source | Mechanic | Status |
+| --- | --- | --- | --- |
+| Bean nighe's washing | Highland tradition (see the table above) | Washing sound heard at a quarter of health or less (`Folklore.WasherHeard`), an omen only | Core rule and tests done; not yet played in the game |
+| Cailleach's frost | Gaelic tradition (see the table above) | Frost creeps up over a minute on the lowest floor only (`Folklore.FrostLevel`), shown only as frost | Core rule and tests done; not yet drawn |
+| Brownie's cream | Lowland and Borders tradition | A small, hidden benefit when cream is left at a torch; never explained | Not started; needs torch and pickup placement |
+| Kelpie's still water | Highland and Lowland tradition | Visual lure only, no drowning rule without a test | Not started; needs water placement |
+| Selkie's hidden skin | Candidate in the list above | A collectible that changes nothing but the note describing it | Not started; needs pickup placement |
+
+Gàidhlig or Gaeilge names for these mechanics are not added here. The existing review status in [gaidhlig.md](gaidhlig.md) still applies.
