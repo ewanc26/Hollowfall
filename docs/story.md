@@ -143,3 +143,25 @@ How they receive you depends on the Villagers' standing (the reputation tier): t
 - **Placement** (`NotePlacer`): one to three scrolls on each floor, against a wall in a room reachable on foot without a secret door. Never the entrance or boss rooms, trap rooms, within three cells of stairs, within two of a door or a spawn, within four of a chest (one press of Interact must never do two things) or within eight cells of another note.
 - **Saving.** What you have read is saved in `story.json` beside the records, keyed by seed. It is bounded in size, drops unknown note ids, and a damaged file loses only its bad entries. `HOLLOWFALL_STORY` overrides the path.
 - **Adding text.** Add a `NoteDef`, `CardDef` or line to `StoryBook`. The tests check length, plain ASCII, no empty or repeated text, thread order and that every fragment is reachable from some seed. A thread has at most three notes; each band needs at least two threads and two cards.
+
+## Ghost notes
+
+Ansel "saw his own back". A recorded floor can be read back as a note (`GhostNotes`, in Core): the place the run ended is marked with what that run did, as if someone had stood there and looked back at you. The note is a pure function of the replay, so the same replay always gives the same words, and nothing new is saved.
+
+- **Where.** The replay's last recorded frame, where the ghost ended on that floor.
+- **What it says.** How long the run took and how many times it returned, in plain words. A replay from an older simulation version keeps back its account ("The Hollow does not keep the rest of their account"); a verifiable one says "They were you."
+- **Limits.** Plain ASCII, under 300 characters, and no note at all for a replay with no frames.
+
+Not yet placed in the dungeon. Wiring the note into the world (and deciding which recorded run it reads) is a game-side step still to do.
+
+## The Hollow's ledger
+
+The Hollow's pacts are its terms, written as loans: each boon is the credit and its burden is the interest (`PactLedger`, in Core). One entry per pact, two to four sentences of plain ASCII, English-only like the other lore notes. The entries are the story's words; the pact copy on the offer screen is unchanged, so the interface tables and their translations are not touched by this step. Changing the offer copy to match is still to do, and needs the generated tables regenerated.
+
+## Floors that remember weight
+
+A delver who stands still leaves wear. `FloorWear` (in Core) reads a recorded run and returns the cells it stood in for at least a second, sorted by position. A later visit to the same floor, or the same floor after a death, can show them as faint footprints or a worn lintel.
+
+- **Decorative only.** It reads the replay and writes nothing back, so the simulation never sees it, and it is not part of any rule.
+- **Still-ness.** A step counts as still when the position moves by no more than a few thousandths of a block, so a sway on the spot still counts.
+- **Not drawn yet.** The marks aren't placed in the dungeon; that step, like the ghost note's, is still to do.
