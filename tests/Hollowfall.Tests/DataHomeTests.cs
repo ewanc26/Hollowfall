@@ -10,7 +10,7 @@ public class DataHomeTests
     public void TheDefaultFolderIsDotEwanc26HollowfallInTheHomeFolder()
     {
         var home = DataHome.ForCurrentUser(_ => null, "/home/someone");
-        Assert.Equal(Path.Combine("/home/someone", ".ewanc26", "hollowfall"), home.Root);
+        Assert.Equal(Path.Combine("/home/someone", ".local", "state", "ewanc26", "hollowfall"), home.Root);
         Assert.Equal(Path.Combine(home.Root, "settings.json"), home.SettingsPath);
         Assert.Equal(Path.Combine(home.Root, "records.json"), home.RecordsPath);
         Assert.Equal(Path.Combine(home.Root, "story.json"), home.StoryPath);
@@ -30,15 +30,31 @@ public class DataHomeTests
     {
         var home = DataHome.ForCurrentUser(v => v == "HOLLOWFALL_SETTINGS" ? "/tmp/mine.json" : null, "/h");
         Assert.Equal("/tmp/mine.json", home.SettingsPath);
-        Assert.Equal(Path.Combine("/h", ".ewanc26", "hollowfall", "records.json"), home.RecordsPath);
+        Assert.Equal(Path.Combine("/h", ".local", "state", "ewanc26", "hollowfall", "records.json"), home.RecordsPath);
     }
 
     [Fact]
     public void AnEmptyOverrideIsIgnored()
     {
         var home = DataHome.ForCurrentUser(v => v == "HOLLOWFALL_HOME" || v == "HOLLOWFALL_SETTINGS" ? "" : null, "/h");
-        Assert.Equal(Path.Combine("/h", ".ewanc26", "hollowfall"), home.Root);
+        Assert.Equal(Path.Combine("/h", ".local", "state", "ewanc26", "hollowfall"), home.Root);
         Assert.Equal(Path.Combine(home.Root, "settings.json"), home.SettingsPath);
+    }
+
+    [Fact]
+    public void XdgStateHomeMovesTheDefaultAndARelativeOneIsIgnored()
+    {
+        var xdg = DataHome.ForCurrentUser(v => v == "XDG_STATE_HOME" ? "/state" : null, "/home/someone");
+        Assert.Equal(Path.Combine("/state", "ewanc26", "hollowfall"), xdg.Root);
+
+        var relative = DataHome.ForCurrentUser(v => v == "XDG_STATE_HOME" ? "state" : null, "/home/someone");
+        Assert.Equal(Path.Combine("/home/someone", ".local", "state", "ewanc26", "hollowfall"), relative.Root);
+    }
+
+    [Fact]
+    public void TheLegacyFolderIsDotEwanc26Hollowfall()
+    {
+        Assert.Equal(Path.Combine("/home/someone", ".ewanc26", "hollowfall"), DataHome.LegacyFolder("/home/someone"));
     }
 
     [Fact]

@@ -70,7 +70,7 @@ public partial class Main : Node3D
     public Menus Menus => _menus;
 
     /// <summary>
-    /// Everything the game saves lives in one folder, ~/.ewanc26/hollowfall (HOLLOWFALL_HOME moves it). The per-file variables
+    /// Everything the game saves lives in one folder, ~/.local/state/ewanc26/hollowfall (HOLLOWFALL_HOME moves it). The per-file variables
     /// HOLLOWFALL_SETTINGS, HOLLOWFALL_RECORDS, HOLLOWFALL_STORY and HOLLOWFALL_RELATIONS still win, and the smoke test uses them.
     /// </summary>
     public static DataHome Data { get; } = DataHome.ForCurrentUser();
@@ -148,8 +148,9 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
-        // Pick up anything an earlier version saved in the engine's own user folder, once.
-        int adopted = Data.AdoptLegacy(ProjectSettings.GlobalizePath("user://"));
+        // Pick up anything an earlier version saved in the engine's own user folder, or in ~/.ewanc26, once.
+        int adopted = Data.AdoptLegacy(ProjectSettings.GlobalizePath("user://"))
+            + Data.AdoptLegacy(DataHome.LegacyFolder());
         if (adopted > 0) GD.Print($"Hollowfall: copied {adopted} saved file(s) into {Data.Root}");
         Settings = GameSettings.Load(SettingsPath);
         _loc = new Loc(Settings.Language);
