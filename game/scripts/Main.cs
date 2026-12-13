@@ -531,17 +531,8 @@ public partial class Main : Node3D
     /// <summary>A standing spot a few cells from a floor's entrance stairs, inside the entrance room.</summary>
     private static Vector3 FloorSpawn(DungeonSite site, int floor)
     {
-        var layout = site.Floors[floor];
-        for (int r = 3; r <= 8; r++)
-            for (int dx = -r; dx <= r; dx++)
-                for (int dz = -r; dz <= r; dz++)
-                {
-                    int x = layout.EntranceX + dx, z = layout.EntranceZ + dz;
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dz)) != r || layout.CellAt(x, z) != CellKind.Floor || layout.RoomIdAt(x, z) != layout.EntranceRoom.Id) continue;
-                    var (wx, wy, wz) = site.ToWorld(floor, x, z);
-                    return new Vector3(wx + 0.5f, wy, wz + 0.5f);
-                }
-        return new Vector3(site.EntranceX + 0.5f, DungeonSite.FloorY(floor) + 1, site.EntranceZ + 0.5f);
+        var (x, y, z) = site.ArrivalFeet(floor);
+        return new Vector3((float)x, (float)y, (float)z);
     }
 
     /// <summary>

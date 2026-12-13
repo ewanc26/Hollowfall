@@ -108,6 +108,25 @@ public sealed class DungeonSite
     public (int X, int Y, int Z) ToWorld(int floor, int localX, int localZ) =>
         (OriginX + localX, FloorY(floor) + 1, OriginZ + localZ);
 
+    /// <summary>
+    /// Where a player arriving on <paramref name="floor"/> stands: the middle of a floor cell in the entrance room, 3 to 8 cells from the
+    /// stairs, so they are not dropped on the stairs or inside a pillar. Falls back to the stairs cell when the room has no such cell.
+    /// </summary>
+    public (double X, double Y, double Z) ArrivalFeet(int floor)
+    {
+        var layout = _floors[floor];
+        for (int r = 3; r <= 8; r++)
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++)
+                {
+                    int x = layout.EntranceX + dx, z = layout.EntranceZ + dz;
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dz)) != r || layout.CellAt(x, z) != CellKind.Floor || layout.RoomIdAt(x, z) != layout.EntranceRoom.Id) continue;
+                    var (wx, wy, wz) = ToWorld(floor, x, z);
+                    return (wx + 0.5, wy, wz + 0.5);
+                }
+        return (EntranceX + 0.5, FloorY(floor) + 1, EntranceZ + 0.5);
+    }
+
     /// <summary>The world cell a body standing on a layout cell has its feet in, which is higher on a gap hallway or a tunnel.</summary>
     public (int X, int Y, int Z) ToWorldStanding(int floor, int localX, int localZ) =>
         (OriginX + localX, FloorY(floor) + 1 + _floors[floor].HeightAt(localX, localZ), OriginZ + localZ);
