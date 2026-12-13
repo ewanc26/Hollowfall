@@ -166,6 +166,7 @@ For screenshots, tests and debugging:
 - [docs/story.md](docs/story.md), [docs/mythology.md](docs/mythology.md): the story and the folklore it borrows.
 - [docs/relations.md](docs/relations.md): factions, standing, dispositions and the creatures.
 - [docs/music.md](docs/music.md): the adaptive music, layer by layer.
+- [docs/ai.md](docs/ai.md): the headless agent, its research, the `--soak` harness and the current baseline.
 - [docs/gaidhlig.md](docs/gaidhlig.md): the Gàidhlig strings, sources and review status.
 
 ## Agent control (MCP)
