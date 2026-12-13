@@ -146,6 +146,7 @@ public static class AgentRunner
         AgentOutcome outcome = AgentOutcome.TimedOut;
         int ticks = 0;
         var watch = new StuckWatch();
+        string? failure = null;
 
         try
         {
@@ -173,6 +174,11 @@ public static class AgentRunner
                 var actions = new PlayerActions(intent.Fire, intent.Shotgun, intent.Parry);
                 (view, actions) = rec.Capture(view, actions);
                 sim.Tick(RunReplay.Dt, view, actions);
+                if (AgentInvariants.Check(sim, feet, site.LowestY) is { } broken)
+                {
+                    failure = broken;
+                    break;
+                }
 
                 int room = RoomAt(layout, site, feet);
                 if (room >= 0)
@@ -200,9 +206,13 @@ public static class AgentRunner
         }
         catch (Exception ex)
         {
-            return new AgentRunResult(seedName, regionX, regionZ, AgentOutcome.Failed, ticks, sim.KillsOn(floor), visited.Count,
-                ReplayRunner.StateHash(sim, site.FloorCount, ticks), [.. rec.Frames], null, $"{ex.GetType().Name}: {ex.Message}", ticks - 1);
+            failure = $"{ex.GetType().Name}: {ex.Message}";
         }
+
+        // A failed run keeps its frames and the step it failed on, so the failure can be replayed up to that point.
+        if (failure is not null)
+            return new AgentRunResult(seedName, regionX, regionZ, AgentOutcome.Failed, ticks, sim.KillsOn(floor), visited.Count,
+                ReplayRunner.StateHash(sim, site.FloorCount, ticks), [.. rec.Frames], null, failure, ticks - 1);
 
         return new AgentRunResult(seedName, regionX, regionZ, outcome, ticks, sim.KillsOn(floor), visited.Count,
             ReplayRunner.StateHash(sim, site.FloorCount, ticks), [.. rec.Frames], replay);

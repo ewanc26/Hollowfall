@@ -130,3 +130,94 @@ public class AgentTests
         Assert.True(Navigation.CanStand(world.GetBlock, (int)Math.Floor(x), (int)Math.Floor(y), (int)Math.Floor(z)));
     }
 }
+
+/// <summary>The monitoring around the agent: invariants, the soak summary and the failure share strings.</summary>
+public class AgentMonitoringTests
+{
+    private static CombatSim FreshSim()
+    {
+        var world = new VoxelWorld(TerrainGenerator.SeedFromString("1"));
+        return new CombatSim(world, world.Generator.Dungeons!.GetSite(0, 1)!);
+    }
+
+    [Fact]
+    public void AHealthyStepBreaksNoInvariant()
+    {
+        Assert.Null(AgentInvariants.Check(FreshSim(), new Vec3(10, 39, 10), lowestY: 0));
+    }
+
+    [Fact]
+    public void ANonFinitePositionBreaksTheInvariant()
+    {
+        Assert.Contains("not finite", AgentInvariants.Check(FreshSim(), new Vec3(double.NaN, 39, 10), lowestY: 0));
+    }
+
+    [Fact]
+    public void FallingOutOfTheDungeonBreaksTheInvariant()
+    {
+        Assert.Contains("fell out", AgentInvariants.Check(FreshSim(), new Vec3(10, -100, 10), lowestY: 0));
+        // Just below the lowest floor is still in the dungeon's margin.
+        Assert.Null(AgentInvariants.Check(FreshSim(), new Vec3(10, -AgentInvariants.FallMargin + 1, 10), lowestY: 0));
+    }
+
+    [Fact]
+    public void TheSummaryCountsEachOutcomeAndAveragesTheRuns()
+    {
+        static AgentRunResult Run(AgentOutcome o, int ticks, int kills, int rooms) =>
+            new("s", 0, 0, o, ticks, kills, rooms, 0, [], null);
+
+        var runs = new[]
+        {
+            Run(AgentOutcome.Cleared, 600, 4, 3),
+            Run(AgentOutcome.Died, 300, 1, 1),
+            Run(AgentOutcome.TimedOut, 1200, 0, 2),
+            Run(AgentOutcome.Failed, 60, 0, 1),
+        };
+        var s = SoakReport.Summarise(runs, skipped: 2);
+        Assert.Equal(4, s.Runs);
+        Assert.Equal(2, s.Skipped);
+        Assert.Equal((1, 1, 1, 1), (s.Cleared, s.Died, s.TimedOut, s.Failed));
+        Assert.Equal(0.25, s.ClearRate, 6);
+        Assert.Equal(1.25, s.MeanKills, 6);
+        Assert.Equal(1.75, s.MeanRoomsVisited, 6);
+        Assert.Equal((600 + 300 + 1200 + 60) / 4.0 * RunReplay.Dt, s.MeanSeconds, 6);
+    }
+
+    [Fact]
+    public void AnEmptyBatchSummarisesToZeros()
+    {
+        var s = SoakReport.Summarise([]);
+        Assert.Equal((0, 0.0, 0.0), (s.Runs, s.ClearRate, s.MeanSeconds));
+    }
+
+    [Fact]
+    public void ALineIsOneJsonObjectWithTheOutcomeAndTheHash()
+    {
+        var run = new AgentRunResult("seed-a", 2, -1, AgentOutcome.Died, 120, 3, 2, 0xABCDEFUL, [], null);
+        var line = SoakReport.ToJsonLine(SoakReport.Line(run));
+        Assert.DoesNotContain('\n', line);
+        Assert.Contains("\"Outcome\":\"died\"", line);
+        Assert.Contains("\"FinalHash\":\"0000000000abcdef\"", line);
+    }
+
+    [Fact]
+    public void AFailureShareReplaysToTheStateItFailedIn()
+    {
+        var (world, site) = Fresh();
+        var live = AgentRunner.Play("1", world, site, 0, 1, 900);
+
+        // A failure keeps its frames, so the share string it writes must decode and replay to the same fingerprint.
+        var failed = live with { Outcome = AgentOutcome.Failed, Failure = "test", FailureTick = live.Ticks - 1 };
+        Assert.True(ShareString.TryDecode(SoakReport.FailureShare(failed), out var replay));
+        var (world2, site2) = Fresh();
+        var sim = new CombatSim(world2, site2);
+        sim.EnableRelations();
+        Assert.Equal(live.FinalHash, ReplayRunner.Play(replay!, sim, site2).Hash);
+    }
+
+    private static (VoxelWorld World, DungeonSite Site) Fresh()
+    {
+        var world = new VoxelWorld(TerrainGenerator.SeedFromString("1"));
+        return (world, world.Generator.Dungeons!.GetSite(0, 1)!);
+    }
+}
