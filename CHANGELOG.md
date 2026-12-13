@@ -20,6 +20,7 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 ### Changed
 
+- Every low-poly model is rebuilt in Sculta. Each shape is a script in `tools/models`, exported to a committed mesh in `src/Hollowfall.Core/Models/Meshes`, and Core builds each model's rig (parts, pivots, parents and anchors) around it. The rig keeps its parts, pivots and anchors. The catalogue's total triangle budget rises from 4800 to 7000 (it is 6152 now); each model keeps its own budget. The redesign gives the Bean Nighe a neck that joins her head to her gown, the brownie a rounder body with big ears, the villager a wide-brimmed cap and attached arms and legs, the pedlar a hat and a pack, the selkie a flared hooded cloak, and the cu sith a low hound with a snout, flat ears and a plume tail. The hare gets tapered ears and haunches, the enemy orb and its reflected form get four orbiting shards (still all glow), the spike trap a steel rim, and the shotgun a stock behind its barrels.
 - The replay format is 6: a run now records the pact taken after each completed floor, given back to the simulation between steps on playback exactly as the take was, so a replay of a pact-shaped run verifies. Older files still load (as ghosts) but are unverifiable, and `RunReplay.SimVersion` is 16, so replays recorded before the pacts are not verifiable either.
 - `ShareString.TryDecode` replaces the base64url padding it strips before decoding. A share string whose file length was not a multiple of 3 had none to re-add and was refused; any length now round-trips.
 

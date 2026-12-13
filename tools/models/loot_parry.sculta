@@ -1,0 +1,8 @@
+# The parry pickup: a violet shield disc with a bright boss, set in a steel rim.
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+shield__steel = cyl(0.17, 0.035, segs=8, axis=z, at=(0, 0.2, 0))
+shield__violet_glow = cyl(0.12, 0.03, segs=8, axis=z, at=(0, 0.2, -0.012))
+shield__white = gem(0.05, 0.04) | rot(90, 0, 0) | move(0, 0.2, -0.03)
+  | add(revolve([(0.085, -0.008), (0.1, -0.008), (0.1, 0.008), (0.085, 0.008)], segs=6) | move(0, 0.2, -0.04))

@@ -25,6 +25,7 @@ Playable, and still growing. Seeded terrain and multi-floor dungeons generate, a
 - `game`: the Godot 4 (.NET) shell. Thin C# scripts that connect the engine to Core.
 - `tests/Hollowfall.Tests`: xunit tests, including determinism, rigging and rule checks.
 - `tools/Hollowfall.AssetGen`: writes the committed vector glyphs, icons and the texture-atlas preview; a test fails if they drift from it.
+- `tools/models`: the Sculta scripts for every low-poly model. `build-meshes.sh` exports them to the committed meshes in `src/Hollowfall.Core/Models/Meshes` (it runs the pinned `sculta-3d` through `npx`, so it needs Node). Run it after editing a script, then regenerate the GLBs with `tools/Hollowfall.AssetGen`, and commit the script, mesh and GLB together.
 - `docs`: the design notes (see the list under [Documentation](#documentation)).
 
 ## Terrain

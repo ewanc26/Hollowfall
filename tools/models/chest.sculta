@@ -1,0 +1,17 @@
+# The dungeon chest: a wooden box with gold bands, and a lid that hinges open along its back edge.
+# The lid is a part of its own, so the animation can swing it about the hinge at (0, 0.34, 0.2).
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+base__wood = box(0.62, 0.34, 0.4, at=(0, 0.17, 0))
+base__gold = box(0.06, 0.36, 0.42, at=(-0.2, 0.17, 0))
+  | add(box(0.12, 0.36, 0.06, at=(-0.2, 0.17, 0.2)))
+  | add(box(0.12, 0.36, 0.06, at=(-0.2, 0.17, -0.2)))
+  | add(box(0.06, 0.36, 0.42, at=(0.2, 0.17, 0)))
+
+lid__wood_light = box(0.62, 0.16, 0.4, at=(0, 0.34 + 0.08, 0.2 - 0.2))
+lid__wood_lighter = box(0.62, 0.1, 0.4, at=(0, 0.34 + 0.2, 0.2 - 0.2))
+lid__gold = box(0.06, 0.2, 0.42, at=(-0.2, 0.34 + 0.1, 0.2 - 0.2))
+  | add(box(0.06, 0.2, 0.42, at=(0.2, 0.34 + 0.1, 0.2 - 0.2)))
+  | add(box(0.1, 0.12, 0.04, at=(0, 0.34, 0.2 - 0.41)))
+lid__eye_amber = gem(0.03, 0.04) | rot(0, 0, 0) | move(0, 0.34, 0.2 - 0.44)

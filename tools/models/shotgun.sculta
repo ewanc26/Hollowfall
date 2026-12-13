@@ -1,0 +1,13 @@
+# The shotgun, first person: twin barrels run along -Z, the receiver sits under them, the stock trails behind toward the player and the grip hangs below.
+units("m")
+
+body__steel = cyl(0.024, 0.34, segs=6, axis=z, at=(-0.024, 0.04, -0.19))
+  | add(cyl(0.024, 0.34, segs=6, axis=z, at=(0.024, 0.04, -0.19)))
+body__steel_light = box(0.02, 0.012, 0.32, at=(0, 0.066, -0.18))
+body__gold = box(0.1, 0.08, 0.1, at=(0, 0.03, 0))
+  | add(box(0.05, 0.05, 0.06, at=(0, 0.01, -0.07)))
+body__wood = box(0.07, 0.09, 0.22, at=(0, -0.005, 0.14))
+  | add(box(0.05, 0.14, 0.07, at=(0, -0.07, 0.04), rot=(-16, 0, 0)))
+  | add(box(0.045, 0.06, 0.1, at=(0, 0.02, 0.27), rot=(8, 0, 0)))
+
+gem__violet_glow = revolve([(0, -0.016), (0.016, 0), (0, 0.016)], segs=6) | move(0, 0.085, -0.02)

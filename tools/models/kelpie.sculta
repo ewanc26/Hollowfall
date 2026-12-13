@@ -1,0 +1,31 @@
+# The kelpie: a black water-horse with a dripping weed mane and tail, and cold teal eyes.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+body__water_deep_light = box(0.55, 0.55, 0.9, at=(0, 1.05, 0))
+body__water = box(0.5, 0.14, 0.86, at=(0, 1.05 - 0.2, 0))
+
+neck__water_deep = box(0.28, 0.7, 0.3, at=(0, 1.2 + 0.3, -0.3 - 0.07), rot=(-18, 0, 0))
+neck__hag_green = box(0.08, 0.66, 0.1, at=(0, 1.2 + 0.3, -0.3 + 0.12), rot=(-18, 0, 0))
+  | add(box(0.03, 0.4, 0.03, at=(-0.05, 1.2 + 0.25, -0.3 + 0.1), rot=(-18, 0, 0)))
+  | add(box(0.03, 0.4, 0.03, at=(0.05, 1.2 + 0.25, -0.3 + 0.1), rot=(-18, 0, 0)))
+
+head__water_deep_light = box(0.22, 0.24, 0.4, at=(0, 1.75 + 0.06, -0.42 - 0.1), rot=(12, 0, 0))
+head__water_deep = box(0.05, 0.1, 0.05, at=(-0.07, 1.75 + 0.24, -0.42))
+head__water = box(0.16, 0.15, 0.1, at=(0, 1.75, -0.42 - 0.3), rot=(12, 0, 0))
+head__teal = box(0.02, 0.05, 0.06, at=(-0.115, 1.75 + 0.1, -0.42 - 0.14))
+  | add(box(0.02, 0.05, 0.06, at=(0.115, 1.75 + 0.1, -0.42 - 0.14)))
+
+# Four legs hang from the body: front pair at z = -0.32, back pair at z = +0.32.
+leg_fl__water_deep = box(0.14, 0.9, 0.14, at=(-0.2, 0.95 - 0.45, -0.32))
+leg_fl__bone = box(0.16, 0.06, 0.18, at=(-0.2, 0.95 - 0.92, -0.32 - 0.01))
+leg_fr__water_deep = box(0.14, 0.9, 0.14, at=(0.2, 0.95 - 0.45, -0.32))
+leg_fr__bone = box(0.16, 0.06, 0.18, at=(0.2, 0.95 - 0.92, -0.32 - 0.01))
+leg_bl__water_deep = box(0.14, 0.9, 0.14, at=(-0.2, 0.95 - 0.45, 0.32))
+leg_bl__bone = box(0.16, 0.06, 0.18, at=(-0.2, 0.95 - 0.92, 0.32 - 0.01))
+leg_br__water_deep = box(0.14, 0.9, 0.14, at=(0.2, 0.95 - 0.45, 0.32))
+leg_br__bone = box(0.16, 0.06, 0.18, at=(0.2, 0.95 - 0.92, 0.32 - 0.01))
+
+tail__hag_green = frust(0.027, 0.09, 0.6) | move(0, 1.12 - 0.3, 0.45 + 0.02)

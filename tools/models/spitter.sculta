@@ -1,0 +1,28 @@
+# The spitter: a floating violet bulb with a cannon mouth and four hanging tentacles, each tipped with a teal glow.
+# Axes are the game's own: Y up, facing -Z. Each offset is written as the part's pivot plus the offset.
+def blob_y(rr, hh, n=8) = revolve([(0, -hh), (rr * 0.83, -hh * 0.6), (rr, 0), (rr * 0.83, hh * 0.6), (0, hh)], segs=n) | rot(-90, 0, 0)
+def cone_up(r, h, n=6) = revolve([(r, -h / 2), (0, h / 2)], segs=n) | rot(-90, 0, 0)
+def frust(r0, r1, h, n=6) = revolve([(r0, -h / 2), (r1, h / 2)], segs=n) | rot(-90, 0, 0)
+def gem(rr, hh, n=6) = revolve([(0, -hh), (rr, 0), (0, hh)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+body__violet = blob_y(0.36, 0.42) | move(0, 0.95, 0)
+body__violet_dark = cyl(0.07, 0.24, segs=4, axis=y, at=(0, 0.95 + 0.46, 0.02), rot=(0, 45, 0))
+  | add(cone_up(0.06, 0.2) | rot(0, 0, 30) | move(-0.2, 0.95 + 0.38, 0.04))
+  | add(cone_up(0.06, 0.2) | rot(0, 0, -30) | move(0.2, 0.95 + 0.38, 0.04))
+body__eye_amber = blob_y(0.11, 0.11) | scale(1, 1, 0.64) | move(0, 0.95 + 0.1, -0.3)
+body__plate_dark = box(0.04, 0.1, 0.02, at=(0, 0.95 + 0.1, -0.37))
+  | add(cone_up(0.035, 0.16) | move(0, 0.95 + 0.42, -0.04))
+  | add(cone_up(0.03, 0.12) | move(0, 0.95 + 0.3, 0.1))
+
+mouth__violet_dark = revolve([(0.0765, -0.15), (0.17, 0.15)], segs=6) | move(0, 0.9, -0.3 - 0.1)
+mouth__ember = gem(0.08, 0.06) | move(0, 0.9, -0.3 - 0.26)
+
+tent_0__violet_light = frust(0.021, 0.07, 0.5) | move(-0.15, 0.64 - 0.22, -0.1)
+tent_0__teal = gem(0.035, 0.045) | move(-0.15, 0.64 - 0.5, -0.1)
+tent_1__violet_deep = frust(0.021, 0.07, 0.5) | move(0.15, 0.64 - 0.22, -0.1)
+tent_1__teal = gem(0.035, 0.045) | move(0.15, 0.64 - 0.5, -0.1)
+tent_2__violet_light = frust(0.021, 0.07, 0.5) | move(-0.15, 0.64 - 0.22, 0.1)
+tent_2__teal = gem(0.035, 0.045) | move(-0.15, 0.64 - 0.5, 0.1)
+tent_3__violet_deep = frust(0.021, 0.07, 0.5) | move(0.15, 0.64 - 0.22, 0.1)
+tent_3__teal = gem(0.035, 0.045) | move(0.15, 0.64 - 0.5, 0.1)

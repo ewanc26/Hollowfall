@@ -1,0 +1,7 @@
+# The cistern pool: a shallow disc of water laid on the floor of a round cistern room, with a darker deep at its heart.
+units("m")
+
+water__water = cyl(1.8, 0.06, segs=12, axis=y, at=(0, 0.03, 0))
+water__water_light = revolve([(1.45, -0.003), (1.55, -0.003), (1.55, 0.003), (1.45, 0.003)], segs=12) | rot(-90, 0, 0) | move(0, 0.062, 0)
+water__water_deep = cyl(1.2, 0.01, segs=12, axis=y, at=(0, 0.062, 0))
+  | add(revolve([(1.0, -0.004), (1.08, -0.004), (1.08, 0.004), (1.0, 0.004)], segs=12) | rot(-90, 0, 0) | move(0, 0.066, 0))
