@@ -8,3 +8,6 @@ obj/
 # Godot
 .godot/
 *.translation
+
+# Output of `--soak` (the headless agent batch)
+soak-out/
