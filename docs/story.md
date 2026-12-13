@@ -165,3 +165,13 @@ A delver who stands still leaves wear. `FloorWear` (in Core) reads a recorded ru
 - **Decorative only.** It reads the replay and writes nothing back, so the simulation never sees it, and it is not part of any rule.
 - **Still-ness.** A step counts as still when the position moves by no more than a few thousandths of a block, so a sway on the spot still counts.
 - **Not drawn yet.** The marks aren't placed in the dungeon; that step, like the ghost note's, is still to do.
+
+## Cords and the other side of the map
+
+The seventh Warden's cord is the path. Each delver's cut is one reshuffle of one region's dungeon. `CordEpochs` (in Core) counts the cuts per region and seed, and the count is the only input the dungeon adds to its seed.
+
+- **What changes.** The rooms of a region's dungeon: its layout, its spawns and its torches. A region with no cut cords is built exactly as before.
+- **What stays.** The site's origin, its surface height and its floor count, so the terrain and the entrance stay where they were.
+- **Where it is kept.** `cords.json` under `DataHome` (`HOLLOWFALL_CORDS` overrides it). It is bounded (100 seeds, 256 regions each), read defensively, and saved atomically.
+- **When it happens.** The next time the region's dungeon is built. A cut made in a room does not change the room you stand in.
+- **Not done yet.** Dropping the cord in the game (a key press, which needs a `GameAction`), and the notes describing the same rooms from the other side. Both are still to do.

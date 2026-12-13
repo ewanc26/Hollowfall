@@ -20,12 +20,18 @@ public sealed class DungeonMap
 
     private readonly TerrainGenerator _terrain;
     private readonly long _seed;
+    private readonly CordEpochs? _cords;
     private readonly ConcurrentDictionary<(int, int), Lazy<DungeonSite?>> _sites = new();
 
-    public DungeonMap(TerrainGenerator terrain)
+    /// <summary>The salt for a region's rooms after its first cut cord: far from every other salt used here, and one per cut.</summary>
+    private const int ReshuffleSalt = 500_000;
+
+    /// <param name="cords">The cords cut in each region, if any. A region with none is built exactly as it always was.</param>
+    public DungeonMap(TerrainGenerator terrain, CordEpochs? cords = null)
     {
         _terrain = terrain;
         _seed = terrain.Seed;
+        _cords = cords;
     }
 
     public static int RegionOfChunk(int chunkCoord) => (int)Math.Floor(chunkCoord / (double)ChunksPerRegion);
@@ -51,7 +57,9 @@ public sealed class DungeonMap
 
             if (!SuitableTerrain(originX, originZ, localX, localZ, out int surfaceY)) continue;
 
-            long siteSeed = (long)SeedHash.Hash(_seed, rx, rz, 450);
+            // The rooms take their seed from the region's cut cords. Zero cords keeps the original seed, so an untouched region is unchanged.
+            int cuts = _cords?.Get(_seed, rx, rz) ?? 0;
+            long siteSeed = (long)SeedHash.Hash(_seed, rx, rz, cuts == 0 ? 450 : ReshuffleSalt + cuts);
             return new DungeonSite(siteSeed, rx, rz, originX, originZ, localX, localZ, surfaceY, floors);
         }
         return null;
