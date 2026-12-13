@@ -1,0 +1,28 @@
+# The cu sith: a grey, spectral hound the size of a calf, low and long in the body, with a snout, flat ears, a plume tail and red eyes.
+# Axes are the game's own: Y up, feet on y = 0, facing -Z. Each offset is written as the part's pivot plus the offset.
+# Legs run up into the body and the head into the shoulders, so nothing floats.
+def cone_up(r, h, n=6) = revolve([(r, -h / 2), (0, h / 2)], segs=n) | rot(-90, 0, 0)
+units("m")
+
+body__steel_light = box(0.36, 0.24, 0.42, at=(0, 0.55, 0))
+body__steel = box(0.32, 0.05, 0.38, at=(0, 0.41, 0))
+  | add(box(0.28, 0.08, 0.2, at=(0, 0.6, 0.08)))
+
+head__steel_light = box(0.2, 0.2, 0.22, at=(0, 0.74, -0.24))
+head__steel = box(0.14, 0.12, 0.13, at=(0, 0.7, -0.38))
+  | add(cone_up(0.065, 0.16) | rot(0, 0, 14) | move(-0.07, 0.9, -0.22))
+  | add(cone_up(0.065, 0.16) | rot(0, 0, -14) | move(0.07, 0.9, -0.22))
+head__hot = box(0.04, 0.04, 0.03, at=(-0.06, 0.79, -0.355))
+  | add(box(0.04, 0.04, 0.03, at=(0.06, 0.79, -0.355)))
+
+tail__steel = box(0.07, 0.07, 0.16, at=(0, 0.6, 0.28))
+  | add(box(0.05, 0.05, 0.08, at=(0, 0.62, 0.38)))
+
+leg_fl__steel = box(0.1, 0.4, 0.1, at=(-0.14, 0.25, -0.14))
+leg_fl__plate_dark = box(0.12, 0.05, 0.14, at=(-0.14, 0.07, -0.15))
+leg_fr__steel = box(0.1, 0.4, 0.1, at=(0.14, 0.25, -0.14))
+leg_fr__plate_dark = box(0.12, 0.05, 0.14, at=(0.14, 0.07, -0.15))
+leg_bl__steel = box(0.1, 0.4, 0.1, at=(-0.14, 0.25, 0.14))
+leg_bl__plate_dark = box(0.12, 0.05, 0.14, at=(-0.14, 0.07, 0.13))
+leg_br__steel = box(0.1, 0.4, 0.1, at=(0.14, 0.25, 0.14))
+leg_br__plate_dark = box(0.12, 0.05, 0.14, at=(0.14, 0.07, 0.13))

@@ -1,13 +1,13 @@
 # Art style: low poly
 
-Everything in Hollowfall that is not a voxel is a **low-poly model built in code**: flat-shaded, chunky, readable at a distance. There are no model files; `src/Hollowfall.Core/Models` describes each model as boxes, prisms, wedges, gems and blobs, and `game/scripts/ModelFactory.cs` turns that into Godot meshes.
+Everything in Hollowfall that is not a voxel is a **low-poly model**: flat-shaded, chunky, readable at a distance. Each model's shapes are authored in Sculta as a script in `tools/models/*.sculta`; `tools/models/build-meshes.sh` exports them to committed OBJ files in `src/Hollowfall.Core/Models/Meshes`, which Core embeds. `src/Hollowfall.Core/Models` reads those meshes and builds each model's rig (named parts with pivots, parents and anchors), and `game/scripts/ModelFactory.cs` turns the result into Godot meshes. Core is the only place that builds geometry, and the committed GLBs are generated from it.
 
 ## Rules
 
 - **Flat shading only.** Every face of a model has one normal and one colour; no smoothing, no textures on models (blocks do wear textures, see below).
-- **Convex primitives.** `Box`, `Prism` (cylinders, cones, pyramids by `sides` and `taper`), `Wedge`, `Gem` (octahedron) and `Blob` (icosahedron).
-- **Triangle budgets** (tested): Warden 520, Wulver 450, Husk and Spitter 460, the cat 420, the fire pit 320, any other model 260, the whole catalogue under 4800 (it is 4568 now).
-- **One shared palette** (`ModelCatalog.Palette`). Enemies are told apart by silhouette and hue: rust Husk, violet Spitter, steel and crimson Warden, grey Cù-sìth with red eyes.
+- **Sculta authoring.** Each Sculta object is one palette colour on one rig part, named `part__palette` (for example `head__eye_amber`); a glow colour sends its geometry to the glow buffer. Scripts use the game's axes (y up, feet on y = 0, facing -Z) and write every offset in model coordinates. Join solids with `| add(...)`, and keep `revolve` at `segs=6` or more, since Sculta clamps lower values. Shared pieces are not repeated across objects: a face that two objects both contain makes the mesh open, and the tests reject that.
+- **Triangle budgets** (tested): Warden 520, Wulver 450, Husk and Spitter 460, the cat 420, the fire pit 320, any other model 260, the whole catalogue under 7000 (it is 6152 now).
+- **One shared palette** (`Palette`, in `Hollowfall.Core.Models`). Enemies are told apart by silhouette and hue: rust Husk, violet Spitter, steel and crimson Warden, grey Cù-sìth with red eyes.
 - **Glow is for meaning.** Eyes, cores, gems and flames are in the glow buffer, drawn unlit. While an enemy winds up an attack its glow flashes bright yellow, the cue to parry.
 - **Hit boxes match the art.** An enemy's model is as tall and wide as its `EnemySpec`, and a head shot lands on the head.
 
@@ -86,9 +86,9 @@ Opening a chest releases a **loot pickup** that floats out of the lid, turns and
 
 ### Fire pits and the cat
 
-A **fire pit** is a ring of eight rough stones, three crossed logs, a bed of ash and a flame of emissive gems (a tall ember gem, an amber heart and a pale core, with two smaller tongues): the flame, embers and glow are in the glow buffer and unlit, as flames are. `PropsView` flickers them (the flame scales and sways; the tongues move out of step) and gives the nearest pits a real, warmer and wider light from the same pool of six that the wall torches use, so only the nearest few cast light. A soft crackle loop fades in with the distance to the nearest pit. A pit is decoration: no flame harms anyone.
+A **fire pit** is a ring of five rough stones, three crossed logs, a bed of ash and a flame of emissive gems (a tall ember gem, an amber heart and a pale core, with two smaller tongues): the flame, embers and glow are in the glow buffer and unlit, as flames are. `PropsView` flickers them (the flame scales and sways; the tongues move out of step) and gives the nearest pits a real, warmer and wider light from the same pool of six that the wall torches use, so only the nearest few cast light. A soft crackle loop fades in with the distance to the nearest pit. A pit is decoration: no flame harms anyone.
 
-The **cat** is a Russian Blue: a short, dense, silvery blue-grey coat with a lighter back for a faint sheen, vivid green eyes in the glow buffer (their own part, so a slow blink can shut them), a slender body, a wedge-shaped head with wide-set ears and a small smile, long fine legs and a long tapering tail in two segments. He rests on a `hearth`: a stone seat and a dark cloth rug with a red hem, beside a pit, never in it. The model is built as a loaf lying down; `CatView` poses it from state with no animation files: asleep (curled, head low and to the side, ears back, eyes shut, slow breathing), and awake (tipped up on his haunches, head following the player, ears up, tail swaying, eyes open, a slow blink now and then and whenever you look at him).
+The **cat** is a Russian Blue: a short, dense, silvery blue-grey coat with a lighter back for a faint sheen, vivid green eyes in the glow buffer (their own part, so a slow blink can shut them), a slender body, a wedge-shaped head with wide-set ears and a small smile, long fine legs and a long tapering tail in two segments. He rests on a `hearth`: a low stone seat and a dark cloth rug with a red hem, beside a pit, never in it. The model is built as a loaf lying down; `CatView` poses it from state with no animation files: asleep (curled, head low and to the side, ears back, eyes shut, slow breathing), and awake (tipped up on his haunches, head following the player, ears up, tail swaying, eyes open, a slow blink now and then and whenever you look at him).
 
 ## Checking the art
 
