@@ -49,6 +49,7 @@ public sealed class RouteFollower
     private readonly DungeonSite _site;
     private readonly IReadOnlyList<Hop> _hops;
     private readonly HashSet<Spot> _known;
+    private readonly bool _flat;
     private readonly HashSet<Hop> _banned = [];
     private List<DungeonReach.Step>? _route;
     private int _index;
@@ -60,10 +61,12 @@ public sealed class RouteFollower
     /// <param name="site">The dungeon the route is planned in.</param>
     /// <param name="hops">Every gap hop the dungeon has (<see cref="DungeonReach.Hops"/>).</param>
     /// <param name="reached">The spots reachable from the start (<see cref="DungeonReach.Analyse"/>), which anchor a body that has left the graph.</param>
-    public RouteFollower(DungeonSite site, IReadOnlyList<Hop> hops, IReadOnlyDictionary<Spot, int> reached)
+    /// <param name="flat">Use only flat routes (<see cref="IsFlat"/>): no gap hops and no drops, so a chase never leaves the ground it is on.</param>
+    public RouteFollower(DungeonSite site, IReadOnlyList<Hop> hops, IReadOnlyDictionary<Spot, int> reached, bool flat = false)
     {
         _site = site;
         _hops = hops;
+        _flat = flat;
         _known = [.. reached.Keys];
     }
 
@@ -147,6 +150,7 @@ public sealed class RouteFollower
         _hopStart = tick;
         var open = _banned.Count == 0 ? _hops : _hops.Where(h => !_banned.Contains(h)).ToList();
         _route = DungeonReach.Route(_site, here, goal, open);
+        if (_flat && _route is not null && !IsFlat(here, _route)) _route = null;
     }
 
     /// <summary>
@@ -161,6 +165,21 @@ public sealed class RouteFollower
     public static Vec3 Centre(Spot s) => new(s.X + 0.5, s.Y, s.Z + 0.5);
 
     private static Vec3 Flat(Vec3 p) => new(p.X, p.Y, p.Z);
+
+    /// <summary>
+    /// Whether a route stays on its ground: no gap hop, and no step that rises or drops more than one block from the one before it.
+    /// A route that is not flat would have the agent jump, fall or cross a gap to reach its goal.
+    /// </summary>
+    public static bool IsFlat(Spot start, IReadOnlyList<DungeonReach.Step> route)
+    {
+        var previous = start;
+        foreach (var step in route)
+        {
+            if (step.Via is not null || Math.Abs(step.To.Y - previous.Y) > 1) return false;
+            previous = step.To;
+        }
+        return true;
+    }
 
     /// <summary>
     /// The cheapest reached spot on <paramref name="floor"/>'s next floor, by fewest gap hops and then distance to the stairs. Null when the

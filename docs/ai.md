@@ -60,7 +60,7 @@ Not solved yet. The planner is now right: `DungeonReach` finds a route from the 
 - **Momentum.** A walk overshoots its waypoint. Easing off near waypoints helps but does not stop it.
 - **Explore headings** walk blind. They now turn away from spikes one step ahead.
 
-A check for the fix in the next step: with chase removed, the search option never fires, because it only applies while no enemy is targetable. That experiment was not a clean test. The next step is to make chase routes flat (no drop larger than one block, no hop) and give the search option its own path.
+A check for the fix in the next step: with chase removed, the search option never fires, because it only applies while no enemy is targetable. That experiment was not a clean test. Chase routes are now flat: `RouteFollower` takes a `flat` mode that rejects any route with a gap hop or a step of more than one block, and `Reachability` applies the same test. A 12-seed soak (`route-0..11`, 180 s each) still gives 0 cleared, 12 timed out, 0 failed, mean kills 0.58 and mean rooms 1.67. Flat chase removes the drop into the spike room, but the agent still does not leave its first room. The next question is why the search option does not carry it out of the room, not chase routes.
 
 Fixed on the way: seek goals were marked done when their spot was off the graph (the spawn cell is not always a route spot), and the planner ignored the portals that gap crossings need.
 

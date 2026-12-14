@@ -114,7 +114,9 @@ public sealed class Reachability
     public bool Reachable(Vec3 feet, Enemy enemy, int tick)
     {
         if (_known.TryGetValue(enemy.Id, out var k) && tick - k.Tick < Interval) return k.Reachable;
-        bool reachable = DungeonReach.Route(_site, DungeonReach.SpotOf(feet.X, feet.Y, feet.Z), DungeonReach.SpotOf(enemy.Feet.X, enemy.Feet.Y, enemy.Feet.Z), _hops) is not null;
+        var start = DungeonReach.SpotOf(feet.X, feet.Y, feet.Z);
+        var route = DungeonReach.Route(_site, start, DungeonReach.SpotOf(enemy.Feet.X, enemy.Feet.Y, enemy.Feet.Z), _hops);
+        bool reachable = route is not null && RouteFollower.IsFlat(start, route);
         _known[enemy.Id] = (tick, reachable);
         return reachable;
     }
@@ -152,6 +154,7 @@ public static class AgentRunner
         var reached = DungeonReach.Analyse(site, DungeonReach.SpotOf(startX, startY, startZ), hops);
         var descent = RouteFollower.DescentSpot(site, floor, reached);
         var routes = new RouteFollower(site, hops, reached);
+        var chaseRoutes = new RouteFollower(site, hops, reached, flat: true);
         var reach = new Reachability(site, hops);
         long seed = world.Seed;
         RunReplay? replay = null;
@@ -172,7 +175,7 @@ public static class AgentRunner
                     descent is { } d ? RouteFollower.Centre(d) : null, e => reach.Reachable(feet, e, t));
 
                 RouteCommand? route = intent.Movement is AgentAction.Chase or AgentAction.Seek or AgentAction.Descend && intent.Goal is { } goal
-                    ? routes.Next(feet, DungeonReach.SpotOf(goal.X, goal.Y, goal.Z), sim.Portals, t)
+                    ? (intent.Movement == AgentAction.Chase ? chaseRoutes : routes).Next(feet, DungeonReach.SpotOf(goal.X, goal.Y, goal.Z), sim.Portals, t)
                     : null;
 
                 // A seek whose room has no route is given up on, so the agent moves on to the next room rather than waiting.
