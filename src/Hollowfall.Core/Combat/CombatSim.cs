@@ -789,7 +789,7 @@ public sealed class CombatSim
                 double nearest = length;
                 foreach (var e in _enemies)
                 {
-                    if (e.Dead || e.Mind is { Disposition: Disposition.Allied }) continue; // shots pass through friends
+                    if (!e.Targetable) continue; // shots pass through friends
                     if (RayCast.HitBox(origin, direction, e.Bounds, length) is { } d && d <= nearest) { nearest = d; hitHere = e; }
                 }
 

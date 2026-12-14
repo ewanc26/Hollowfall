@@ -58,6 +58,9 @@ public static class AgentPolicy
     /// <summary>Ticks between revolver shots, and between shotgun blasts at close range.</summary>
     public const int RevolverEvery = 17, ShotgunEvery = 50;
 
+    /// <summary>Where on its height the agent aims: the middle of the body, so short folk and tall creatures are both hit.</summary>
+    public const double AimHeight = 0.6;
+
     /// <summary>Ticks an explore heading is kept before a new one is drawn.</summary>
     public const int ExploreBeat = 90;
 
@@ -68,7 +71,7 @@ public static class AgentPolicy
     private const int ExploreSalt = 0x41;
 
     // Base utilities. Movement picks the highest of these; parry and firing are separate buttons.
-    private const double HoldUtility = 0.9, RetreatUtility = 0.8, DescendUtility = 0.7, ChaseUtility = 0.5, SearchUtility = 0.6;
+    private const double HoldUtility = 0.9, RetreatUtility = 0.8, DescendUtility = 0.7, ChaseUtility = 0.5, SearchUtility = 0.6, StandUtility = 0.55;
 
     /// <summary>
     /// Chooses this step's intent. Only enemies <paramref name="reachable"/> accepts are targets: an enemy behind a wall with no route is not chased. <paramref name="seek"/> is the point of the nearest monster room the run has not reached yet, or
@@ -86,25 +89,29 @@ public static class AgentPolicy
         double hold = telegraphing && distance <= ParryRange ? HoldUtility : 0;
         double retreat = target is not null && healthFraction < RetreatHealth && distance < RetreatRange ? RetreatUtility : 0;
         double descend = target is null && !roomsLeft && descent is not null ? DescendUtility : 0;
-        double chase = target is not null && distance > ChaseRange ? ChaseUtility : 0;
+        var heading = ExploreHeading(seed, tick);
+        // Shots only go out when the line is clear, so the agent does not waste ammunition on walls it has not got round yet.
+        var look = target is not null
+            ? (target.Feet + new Vec3(0, target.Spec.Height * AimHeight, 0) - eye).Normalized()
+            : new Vec3(heading.X, -0.1, heading.Z).Normalized();
+        bool inRange = target is not null && distance <= AttackRange;
+        bool clear = inRange && RayCast.FirstSolid(blockAt, eye, look, distance - 0.3) is null;
+
+        // Without a clear shot the agent closes in on its target. Inside the chase range it stands and fires rather than wandering off.
+        double chase = target is not null && (distance > ChaseRange || !clear) ? ChaseUtility : 0;
+        double stand = target is not null && clear && !telegraphing ? StandUtility : 0;
         double search = target is null && roomsLeft ? SearchUtility : 0;
 
-        var heading = ExploreHeading(seed, tick);
         var exploreGoal = feet + new Vec3(heading.X, 0, heading.Z) * ExploreStride;
         var movement = AgentAction.Explore;
         Vec3? goal = exploreGoal;
         if (hold > 0 && hold >= Math.Max(Math.Max(retreat, descend), Math.Max(chase, search))) (movement, goal) = (AgentAction.Hold, null);
         else if (retreat > 0 && retreat >= Math.Max(descend, Math.Max(chase, search))) (movement, goal) = (AgentAction.Retreat, target is null ? null : Away(feet, target.Feet));
         else if (descend > 0 && descend >= Math.Max(chase, search)) (movement, goal) = (AgentAction.Descend, descent);
+        else if (stand > 0 && stand >= Math.Max(chase, search)) (movement, goal) = (AgentAction.Hold, null);
         else if (chase > 0 && chase >= search) (movement, goal) = (AgentAction.Chase, target?.Feet);
         else if (search > 0) (movement, goal) = (AgentAction.Seek, seek);
 
-        // Shots only go out when the line is clear, so the agent does not waste ammunition on walls it has not got round yet.
-        var look = target is not null
-            ? (target.Feet + new Vec3(0, 1.2, 0) - eye).Normalized()
-            : new Vec3(heading.X, -0.1, heading.Z).Normalized();
-        bool inRange = target is not null && distance <= AttackRange;
-        bool clear = inRange && RayCast.FirstSolid(blockAt, eye, look, distance - 0.3) is null;
         bool fire = clear && tick % RevolverEvery == 0;
         bool shotgun = clear && distance < ChaseRange && tick % ShotgunEvery == 0;
         bool parry = telegraphing && distance <= ParryRange;
@@ -118,7 +125,7 @@ public static class AgentPolicy
         double bestDistance = double.PositiveInfinity;
         foreach (var e in sim.Enemies)
         {
-            if (e.Dead || !reachable(e)) continue;
+            if (!e.Targetable || e.Mind is { Species.Pacifist: true } || !reachable(e)) continue; // the agent does not hunt the pacifist folk
             double d = feet.DistanceTo(e.Feet);
             if (d < bestDistance) (best, bestDistance) = (e, d);
         }
