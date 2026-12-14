@@ -17,7 +17,7 @@ public enum AgentAction
     /// <summary>Walk the shortest path to the nearest enemy.</summary>
     Chase,
 
-    /// <summary>Walk to the next floor's entrance once the room is clear.</summary>
+    /// <summary>Walk to the next floor once the room is clear.</summary>
     Descend,
 
     /// <summary>Walk the shortest path to the nearest monster room that has not been reached yet.</summary>
@@ -73,8 +73,9 @@ public static class AgentPolicy
     /// <summary>
     /// Chooses this step's intent. Only enemies <paramref name="reachable"/> accepts are targets: an enemy behind a wall with no route is not chased. <paramref name="seek"/> is the point of the nearest monster room the run has not reached yet, or
     /// null when every one has been reached; the agent gets it from the floor's spawn list, which a player would learn by looking around.
+    /// <paramref name="descent"/> is the spot on the next floor to head for, or null when the agent cannot go down.
     /// </summary>
-    public static AgentIntent Decide(CombatSim sim, Func<int, int, int, BlockType> blockAt, Vec3 feet, Vec3 eye, int tick, long seed, DungeonSite site, int floor, double healthFraction, Vec3? seek, Func<Enemy, bool> reachable)
+    public static AgentIntent Decide(CombatSim sim, Func<int, int, int, BlockType> blockAt, Vec3 feet, Vec3 eye, int tick, long seed, double healthFraction, Vec3? seek, Vec3? descent, Func<Enemy, bool> reachable)
     {
         var target = Nearest(sim, feet, reachable);
         double distance = target is null ? double.PositiveInfinity : feet.DistanceTo(target.Feet);
@@ -84,7 +85,7 @@ public static class AgentPolicy
         // Each movement option scores 0 when it does not apply, and the highest score wins. Descending waits until the rooms are done.
         double hold = telegraphing && distance <= ParryRange ? HoldUtility : 0;
         double retreat = target is not null && healthFraction < RetreatHealth && distance < RetreatRange ? RetreatUtility : 0;
-        double descend = target is null && !roomsLeft && floor + 1 < site.FloorCount ? DescendUtility : 0;
+        double descend = target is null && !roomsLeft && descent is not null ? DescendUtility : 0;
         double chase = target is not null && distance > ChaseRange ? ChaseUtility : 0;
         double search = target is null && roomsLeft ? SearchUtility : 0;
 
@@ -94,7 +95,7 @@ public static class AgentPolicy
         Vec3? goal = exploreGoal;
         if (hold > 0 && hold >= Math.Max(Math.Max(retreat, descend), Math.Max(chase, search))) (movement, goal) = (AgentAction.Hold, null);
         else if (retreat > 0 && retreat >= Math.Max(descend, Math.Max(chase, search))) (movement, goal) = (AgentAction.Retreat, target is null ? null : Away(feet, target.Feet));
-        else if (descend > 0 && descend >= Math.Max(chase, search)) (movement, goal) = (AgentAction.Descend, DescentPoint(site, floor));
+        else if (descend > 0 && descend >= Math.Max(chase, search)) (movement, goal) = (AgentAction.Descend, descent);
         else if (chase > 0 && chase >= search) (movement, goal) = (AgentAction.Chase, target?.Feet);
         else if (search > 0) (movement, goal) = (AgentAction.Seek, seek);
 
@@ -137,13 +138,5 @@ public static class AgentPolicy
         var away = feet - threat;
         away = new Vec3(away.X, 0, away.Z);
         return away.Length < 1e-6 ? feet : feet + away.Normalized() * RetreatRange;
-    }
-
-    /// <summary>The middle of the next floor's entrance, standing on its floor.</summary>
-    private static Vec3 DescentPoint(DungeonSite site, int floor)
-    {
-        var next = site.Floors[floor + 1];
-        var (x, y, z) = site.ToWorldStanding(floor + 1, next.EntranceX, next.EntranceZ);
-        return new Vec3(x + 0.5, y, z + 0.5);
     }
 }
