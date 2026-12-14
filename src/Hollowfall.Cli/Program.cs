@@ -57,6 +57,13 @@ int radius = args.Length > 1 && int.TryParse(args[1], out var r) ? Math.Clamp(r,
 long seed = TerrainGenerator.SeedFromString(seedText);
 var gen = new TerrainGenerator(seed);
 
+if (args.Contains("--soak"))
+{
+    // Play the headless agent over many seeds and write the results for overnight review (see Soak.cs).
+    Soak.Run(args);
+    return;
+}
+
 if (args.Contains("--dungeon-stats"))
 {
     // How common dungeons are and how deep their entrance shafts run, over a 16x16 block of regions.

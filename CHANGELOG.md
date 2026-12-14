@@ -6,6 +6,8 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 ### Added
 
+- **A headless agent and a soak harness.** `Hollowfall.Core.Agents` plays the first floor with a utility-scored policy, A* paths, a stuck watchdog and per-step invariants, with no engine. `Hollowfall.Cli --soak <runs>` writes one JSON line per run, a summary, and a replayable share string for every failure. Each run depends only on its seed. The baseline clears no floor yet (see `docs/ai.md`).
+
 - **The twin gate's bar at the crosshair.** The HUD's portal cue kept pace with the Twin Gate: beside the chevron and diamond words the crosshair now carries the bar's own word too, hidden entirely until a third opening actually stands (pact-only space, not clutter for the two-slot game). The smoke test checks all three words in the real scene, matches them to the string table, and that the bar's word stays hidden with only the pair placed.
 
 - **The Twin Gate's bar mark.** Under the pact a ring can hold two openings of one colour, and the colour notches alone would no longer tell them apart — so while all three stand, the newest opening carries a third mark beside its own: a plain solid band (`portal.mark.bar`), drawn above the colour's notch on the frame layer where the portal cameras see it too. The bar rotates with the slot, not the portal: a placement that pushes the oldest off moves the band to the newest opening. Decided in Core (`PortalMarks.Bar`), drawn by the host's `PortalView`, word English-only until a speaker blesses it.
