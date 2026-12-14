@@ -111,6 +111,9 @@ public sealed class Enemy
     public Box Bounds => Box.AroundFeet(Feet, Spec.HalfWidth, Spec.Height);
     public bool Dead => State == EnemyState.Dead;
 
+    /// <summary>Whether a shot can stop on this enemy: alive, and not an ally of the Folk. Shots pass through allies.</summary>
+    public bool Targetable => !Dead && Mind is not { Disposition: Relations.Disposition.Allied };
+
     /// <summary>True while the enemy is winding up an attack: the cue to parry (shown yellow in the UI).</summary>
     public bool Telegraphing => State == EnemyState.Windup;
 
