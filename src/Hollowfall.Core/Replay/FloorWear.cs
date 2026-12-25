@@ -1,7 +1,7 @@
 namespace Hollowfall.Core.Replay;
 
-/// <summary>A floor cell that a recorded run stood on long enough to wear: the cell's corner and how many ticks it stood there.</summary>
-public readonly record struct WornCell(int CellX, int CellZ, int Ticks);
+/// <summary>A floor cell that a recorded run stood on long enough to wear: the cell's corner, at the height stood on, and how many ticks it stood there.</summary>
+public readonly record struct WornCell(int CellX, int CellY, int CellZ, int Ticks);
 
 /// <summary>
 /// Where a recorded run stood still, so the floor can remember the weight of a visit: faint footprints or a worn lintel where a
@@ -19,22 +19,24 @@ public static class FloorWear
     public static IReadOnlyList<WornCell> From(RunReplay replay)
     {
         ArgumentNullException.ThrowIfNull(replay);
-        var ticks = new Dictionary<(int, int), int>();
+        var ticks = new Dictionary<(int X, int Y, int Z), int>();
 
-        for (int i = 0; i < replay.Frames.Count; i++)
+        // The replay holds the whole run; only the steps spent on its floor wear it.
+        for (int i = replay.StartTick + 1; i <= Math.Min(replay.EndTick, replay.Frames.Count - 1); i++)
         {
             ReplayFrame frame = replay.Frames[i];
-            if (i == 0 || !StoodStill(replay.Frames[i - 1], frame)) continue;
+            if ((frame.Flags & ReplayFrame.AirborneBit) != 0 || !StoodStill(replay.Frames[i - 1], frame)) continue;
             // A still step is charged to the cell the player stands in.
-            var cell = (Cell(frame.Fx), Cell(frame.Fz));
+            var cell = (Cell(frame.Fx), Cell(frame.Fy), Cell(frame.Fz));
             ticks[cell] = ticks.GetValueOrDefault(cell) + 1;
         }
 
         return ticks
             .Where(pair => pair.Value >= MinTicks)
-            .Select(pair => new WornCell(pair.Key.Item1, pair.Key.Item2, pair.Value))
+            .Select(pair => new WornCell(pair.Key.X, pair.Key.Y, pair.Key.Z, pair.Value))
             .OrderBy(w => w.CellX)
             .ThenBy(w => w.CellZ)
+            .ThenBy(w => w.CellY)
             .ToList();
     }
 

@@ -155,7 +155,7 @@ public static class NotePlacer
         return floor.ExitStairs is { } e && Math.Abs(x - e.X) <= 3 && Math.Abs(z - e.Z) <= 3;
     }
 
-    private static bool NearDoor(FloorLayout floor, int x, int z)
+    internal static bool NearDoor(FloorLayout floor, int x, int z)
     {
         for (int dz = -2; dz <= 2; dz++)
             for (int dx = -2; dx <= 2; dx++)
@@ -163,7 +163,7 @@ public static class NotePlacer
         return false;
     }
 
-    private static bool NearSpawn(List<Spawn> spawns, int x, int z, DungeonSite site)
+    internal static bool NearSpawn(List<Spawn> spawns, int x, int z, DungeonSite site)
     {
         foreach (var s in spawns)
         {

@@ -82,6 +82,9 @@ public enum SoundId
 
     // ---- portal-aware sound (appended; new sounds go below this line) ----
     PortalVeil,
+
+    // ---- omens (appended; new sounds go below this line) ----
+    Washing,
 }
 
 /// <summary>
@@ -141,6 +144,8 @@ public static class Synth
             SoundId.StepWood => Mix(0.16, (t, i) => Sine(t, 205) * Decay(t, 48) * 0.5 + Sine(t, 410) * Decay(t, 62) * 0.25 + Noise(i, 57) * Decay(t, 120) * 0.3),
             SoundId.StepWater => Splash(0.32),
             SoundId.NoteRead => Mix(0.4, (t, i) => Noise(i, 31) * Math.Sin(Math.PI * Math.Min(1, t / 0.4)) * (0.55 + 0.45 * Math.Sin(t * 70)) * 0.35 + Sine(t, 330) * Decay(t, 32) * 0.12),
+            // Three slow strokes of cloth through water.
+            SoundId.Washing => Mix(2.4, (t, i) => Noise(i, 41) * Math.Pow(Math.Max(0, Math.Sin(Tau * t * 1.25)), 3) * (0.6 + 0.4 * Math.Sin(t * 90)) * 0.3 * Math.Min(1, (2.4 - t) / 0.3)),
             SoundId.TitleCard => Mix(2.2, (t, _) => (Sine(t, 110) * 0.5 * Decay(t, 2.2) + Sine(t, 165) * 0.3 * Decay(t, 3) + Sine(t, 277) * 0.18 * Decay(t, 5)) * Math.Min(1, t / 0.04)),
             SoundId.WulverGreeting => Mix(1.7, (t, i) => ((Sine(t, 196) * 0.45 + Sine(t, 294) * 0.25 + Sine(t, 392) * 0.12) * Decay(t, 2.6) + (t > 0.35 ? (Sine(t - 0.35, 247) * 0.3 + Sine(t - 0.35, 370) * 0.12) * Decay(t - 0.35, 2.8) : 0) + Noise(i, 32) * Math.Sin(Math.PI * Math.Min(1, t / 0.5)) * 0.03) * Math.Min(1, t / 0.12) * (1 + 0.04 * Math.Sin(Tau * 4.5 * t)) * 0.8),
             SoundId.WulverGift => Mix(1.6, (t, _) => Chime(t, 523.25, 0) + Chime(t, 659.25, 0.11) + Chime(t, 783.99, 0.22) + Chime(t, 1046.5, 0.36) * 0.8),

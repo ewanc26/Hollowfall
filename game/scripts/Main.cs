@@ -49,6 +49,13 @@ public partial class Main : Node3D
     private VillagerDirector? _villagers;
     private PedlarDirector? _pedlar;
     private PactDirector? _pacts;
+    private OmenDirector? _omens;
+
+    /// <summary>The washing and the frost, or null with no dungeon.</summary>
+    public OmenDirector? Omens => _omens;
+
+    /// <summary>The recorder, the ghost and what it leaves behind, or null with no dungeon.</summary>
+    public ReplayDirector? Replay => _replay;
 
     /// <summary>The pact offers between floors (docs/features.md 4.1), or null with no dungeon or in a demo that fakes its floors.</summary>
     public PactDirector? Pacts => _pacts;
@@ -251,6 +258,10 @@ public partial class Main : Node3D
             Loc = _loc,
         };
 
+        if (_replay != null) _replay.Notes = noteSpots;
+        if (site != null) _omens = new OmenDirector(site.FloorCount, id => _audio.Play(id));
+        ChunkMeshBuilder.Frost = 0; // the material outlives the scene
+
         // Pacts: three offered after each completed floor (docs/features.md 4.1), drawn from the seed. A demo that feeds a
         // fake floor-completed event would open this too, so it is wired for real play and the pact demo only.
         if (Combat != null && _demo is null or "pacts")
@@ -348,7 +359,11 @@ public partial class Main : Node3D
         };
         _menus.DebugOverlayOn = () => _hud.DebugOn;
         _menus.DebugOverlayChanged += on => _hud.SetDebug(on);
-        _menus.JournalProvider = () => (plan.Title, _story.Journal());
+        _menus.JournalProvider = () => (plan.Title,
+        [
+            .. _story.Journal(),
+            .. (Combat?.Sim.PactsTaken ?? []).Select(p => (PactLedger.Heading, PactLedger.AsStoryNote(p, _loc.Tr(InterfaceStrings.PactKey(p, "name"))))),
+        ]);
         _menus.StandingProvider = () => Combat?.Sim.Relations?.Reputation;
         _menus.CharacterProvider = () => _character;
         _menus.TierProvider = faction => Combat?.Sim.Relations?.Reputation.Tier(faction) ?? ReputationTier.Neutral;
@@ -550,12 +565,15 @@ public partial class Main : Node3D
             if (_cat != null) actions = _cat.Filter(actions, view.Feet, !dead);
             if (_villagers != null) actions = _villagers.Filter(actions, view.Feet, !dead, Combat.Sim.Enemies);
             if (_pedlar != null) actions = _pedlar.Filter(actions, view.Feet, !dead, Combat.Sim.Enemies);
+            if (_replay?.Echo is { } echo) actions = _story.FilterEcho(actions, view.Feet, !dead, echo.At, echo.Words);
             if (_demo == "portals") (view, actions) = RunPortalDemo(view, actions);
             if (_demo == "gap") (view, actions) = RunGapDemo(view, actions);
             if (_demo == "sever") (view, actions) = RunSeverDemo(view, actions);
             if (_replay != null) (view, actions) = _replay.Capture(delta, view, actions);
             if (_player.TakeSlamLanding() is { } fall) Combat.Sim.Slam(view.Feet, fall);
             Combat.Step(delta, view, actions);
+            var (floor, vitals) = (Combat.Sim.CurrentFloor, Combat.Sim.Vitals);
+            _omens?.Update(floor, floor >= 0 ? Combat.Sim.ElapsedOn(floor) : 0, vitals.Health, vitals.Max, !Combat.Sim.Dead);
             foreach (var impact in Combat.LastEvents.OfType<MeteorImpact>()) _player.KeepSpeed(impact.SpeedKept);
             // Fell into a pit: the sim says where it is safe, and the body goes there (the replay records the new place on the next step).
             foreach (var recovered in Combat.LastEvents.OfType<PlayerRecovered>())

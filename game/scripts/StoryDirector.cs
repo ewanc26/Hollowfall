@@ -2,6 +2,7 @@ using Godot;
 using Hollowfall.Core.Audio;
 using Hollowfall.Core.Combat;
 using Hollowfall.Core.Localization;
+using Hollowfall.Core.Replay;
 using Hollowfall.Core.Story;
 
 namespace Hollowfall.Game;
@@ -90,6 +91,20 @@ public sealed class StoryDirector
             actions = actions with { Interact = false };
         }
         return actions;
+    }
+
+    /// <summary>
+    /// The note an earlier run left: shows its prompt and opens it on Interact, like a scroll, but it is never saved as read.
+    /// Call after everything else that answers Interact, so it only takes a press nobody wanted.
+    /// </summary>
+    public PlayerActions FilterEcho(PlayerActions actions, Vec3 feet, bool alive, GhostNote at, StoryNote words)
+    {
+        if (!alive || _ui.Modal || !at.InReach(feet.X, feet.Y, feet.Z)) return actions;
+        _ui.SetPrompt(Loc.Tr("prompt.read", InteractLabel(), words.Title));
+        if (!actions.Interact) return actions;
+        _play(SoundId.NoteRead);
+        _ui.ShowNote(words, FloorLabel(words.Floor), CloseHint);
+        return actions with { Interact = false };
     }
 
     /// <summary>Opens a note, remembers it in the journal and saves.</summary>

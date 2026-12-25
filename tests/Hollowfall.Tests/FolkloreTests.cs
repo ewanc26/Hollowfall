@@ -34,4 +34,23 @@ public class FolkloreTests
             Assert.Equal(level, Folklore.FrostLevel(0, 1, t));
         }
     }
+
+    [Fact]
+    public void TheWashingIsHeardOnceEachTimeHealthFallsLow()
+    {
+        var omen = new WasherOmen();
+        Assert.False(omen.Update(100, 100, alive: true));
+        Assert.True(omen.Update(25, 100, alive: true));
+        Assert.False(omen.Update(10, 100, alive: true));
+        Assert.False(omen.Update(60, 100, alive: true));
+        Assert.True(omen.Update(20, 100, alive: true));
+    }
+
+    [Fact]
+    public void TheDeadHearNoWashing()
+    {
+        var omen = new WasherOmen();
+        Assert.False(omen.Update(0, 100, alive: false));
+        Assert.True(omen.Update(5, 100, alive: true));
+    }
 }

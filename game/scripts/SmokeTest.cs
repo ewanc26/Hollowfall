@@ -206,6 +206,10 @@ public partial class SmokeTest : Node
             CheckTrapStrikes(main);
             CheckRunRecordsSaveAndReload(main);
             CheckPactPanel(main);
+            CheckLedgerInJournal(main);
+            CheckGhostNoteAndWear(main);
+            CheckFrost(main);
+            await CheckWashingAsync(main);
             await CheckReplaySavedByARealRunAsync(main);
             CheckUiScaling(main);
             await CheckAGapIsCrossedAsync(main);
@@ -1085,6 +1089,87 @@ public partial class SmokeTest : Node
 
         // The scripted runs that follow complete floors of their own: their offers decline automatically, recorded like any decline.
         if (main.Pacts != null) main.Pacts.AutoDecline = true;
+    }
+
+    private void CheckLedgerInJournal(Main main)
+    {
+        Check("a taken pact has its ledger entry in the journal", () =>
+        {
+            var sim = main.Combat!.Sim;
+            main.Menus.OpenFrom(MenuScreen.Pause, MenuScreen.Journal);
+            var texts = main.Menus.FindChildren("*", "Label", true, false).OfType<Label>().Select(l => l.Text).ToList();
+            main.Menus.Close();
+            return sim.PactsTaken.Count > 0 && sim.PactsTaken.All(p => texts.Contains(PactLedger.Entry(p)));
+        });
+    }
+
+    private void CheckGhostNoteAndWear(Main main)
+    {
+        Check("an earlier run leaves wear and a note that opens on Interact and is not saved as read", () =>
+        {
+            var replay = main.Replay ?? throw new InvalidOperationException("no replay director");
+            var site = main.Combat!.Site;
+            var earlier = StandingRunOnFirstFloor(site, replay.Notes);
+
+            replay.ShowEchoes(earlier);
+            if (replay.Echo is not { } echo) return false;
+            bool worn = replay.WornCells == 1;
+
+            var story = main.Story;
+            var ui = main.StoryUi;
+            int before = story.NotesRead;
+            var feet = new Hollowfall.Core.Combat.Vec3(echo.At.X, echo.At.Y, echo.At.Z);
+            var used = story.FilterEcho(new Hollowfall.Core.Combat.PlayerActions(false, false, false, Interact: true), feet, true, echo.At, echo.Words);
+            bool opened = ui.Modal && ui.ReaderText == echo.Words.Text && !used.Interact;
+            ui.Close();
+
+            replay.ShowEchoes(null);
+            return worn && opened && story.NotesRead == before && replay.Echo == null && replay.WornCells == 0;
+        });
+    }
+
+    /// <summary>A run that stood still for three seconds on the first cell of floor 0 where a ghost's note can lie.</summary>
+    private static Hollowfall.Core.Replay.RunReplay StandingRunOnFirstFloor(DungeonSite site, IReadOnlyList<NoteSpot> notes)
+    {
+        for (int z = 0; z < FloorLayout.Size; z++)
+            for (int x = 0; x < FloorLayout.Size; x++)
+            {
+                var (wx, wy, wz) = site.ToWorld(0, x, z);
+                const int scale = Hollowfall.Core.Replay.ReplayFrame.PositionScale;
+                var stand = new Hollowfall.Core.Replay.ReplayFrame(wx * scale + scale / 2, wy * scale, wz * scale + scale / 2, 0, 1659, 0, 0, 0, 32767, 0, 0);
+                var run = new Hollowfall.Core.Replay.RunReplay("smoke", site.RegionX, site.RegionZ, 0, 180, new FloorRecord(OverallGrade.B, 1, 3),
+                    Enumerable.Repeat(stand, 181).ToList());
+                if (Hollowfall.Core.Replay.GhostNotes.Place(run, site, notes) != null) return run;
+            }
+        throw new InvalidOperationException("no clear cell on floor 0");
+    }
+
+    private void CheckFrost(Main main)
+    {
+        Check("frost creeps over the stone on the lowest floor only", () =>
+        {
+            var omens = main.Omens ?? throw new InvalidOperationException("no omens");
+            var sim = main.Combat!.Sim;
+            int lowest = main.Combat.Site.FloorCount - 1;
+            omens.Update(lowest, 30, sim.Vitals.Max, sim.Vitals.Max, true);
+            bool frosted = Math.Abs(ChunkMeshBuilder.Frost - 0.5) < 0.01 && ChunkMeshBuilder.Opaque.NextPass != null;
+            omens.Update(0, 30, sim.Vitals.Max, sim.Vitals.Max, true);
+            return frosted && ChunkMeshBuilder.Frost == 0 && ChunkMeshBuilder.Opaque.NextPass == null;
+        });
+    }
+
+    private async Task CheckWashingAsync(Main main)
+    {
+        var omens = main.Omens!;
+        var vitals = main.Combat!.Sim.Vitals;
+        vitals.Heal(vitals.Max);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        int before = omens.Washings;
+        vitals.Damage(vitals.Health - vitals.Max * 0.2);
+        for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        int heard = omens.Washings - before;
+        vitals.Heal(vitals.Max);
+        Check("the washing is heard once when health falls low in play", () => heard == 1);
     }
 
     /// <summary>The interface scale follows the settings and lands on the real window.</summary>

@@ -118,7 +118,7 @@ public class PortalSoundTests
         var s = Synth.Render(SoundId.PortalVeil);
         Assert.True(s.Length > 0.1 * Synth.SampleRate, "the veil should be a clear short chime");
         Assert.Contains(SoundId.PortalVeil, Enum.GetValues<SoundId>());
-        Assert.Equal(SoundId.PortalVeil, Enum.GetValues<SoundId>()[^1]); // appended at the end, per convention
+        Assert.True(SoundId.PortalVeil > SoundId.BedDungeonAshen); // appended after what came before it, per convention
     }
 
     // ---- the non-colour cue -----------------------------------------------------------------

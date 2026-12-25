@@ -5,8 +5,11 @@ namespace Hollowfall.Tests;
 
 public class FloorWearTests
 {
-    private static RunReplay Replay(IEnumerable<ReplayFrame> frames) =>
-        new("wear", 0, 0, 0, 3599, new FloorRecord(OverallGrade.B, 9, 10), frames.ToList());
+    private static RunReplay Replay(IEnumerable<ReplayFrame> frames, double floorSeconds = 1000)
+    {
+        var list = frames.ToList();
+        return new("wear", 0, 0, 0, Math.Max(0, list.Count - 1), new FloorRecord(OverallGrade.B, 9, floorSeconds), list);
+    }
 
     private static ReplayFrame At(int x, int z) => new(x, 1024, z, 0, 1659, 0, 0, 0, 32767, 0, 0);
 
@@ -23,7 +26,7 @@ public class FloorWearTests
         var frames = Enumerable.Repeat(At(3 * 1024 + 500, -2 * 1024 + 500), RunReplay.TicksPerSecond * 2).ToList();
         var worn = FloorWear.From(Replay(frames));
         Assert.Single(worn);
-        Assert.Equal(new WornCell(3, -2, RunReplay.TicksPerSecond * 2 - 1), worn[0]);
+        Assert.Equal(new WornCell(3, 1, -2, RunReplay.TicksPerSecond * 2 - 1), worn[0]);
     }
 
     [Fact]
@@ -54,11 +57,27 @@ public class FloorWearTests
     }
 
     [Fact]
+    public void StandingOnAnEarlierFloorLeavesNoWearOnThisOne()
+    {
+        // A stored replay holds the whole run; only the last three seconds were spent on its floor.
+        var frames = Enumerable.Repeat(At(9 * 1024, 9 * 1024), 600).Concat(Enumerable.Repeat(At(1024, 1024), 181));
+        var worn = FloorWear.From(Replay(frames, floorSeconds: 3));
+        Assert.Equal((1, 1), (Assert.Single(worn).CellX, worn[0].CellZ));
+    }
+
+    [Fact]
+    public void HangingInTheAirWearsNothing()
+    {
+        var frames = Enumerable.Repeat(At(1024, 1024) with { Flags = ReplayFrame.AirborneBit }, 300);
+        Assert.Empty(FloorWear.From(Replay(frames)));
+    }
+
+    [Fact]
     public void NegativeCoordinatesFallInTheCellBelowZero()
     {
         var frames = Enumerable.Repeat(At(-1, -1), RunReplay.TicksPerSecond * 2).ToList();
         var worn = FloorWear.From(Replay(frames));
         Assert.Single(worn);
-        Assert.Equal(new WornCell(-1, -1, RunReplay.TicksPerSecond * 2 - 1), worn[0]);
+        Assert.Equal(new WornCell(-1, 1, -1, RunReplay.TicksPerSecond * 2 - 1), worn[0]);
     }
 }

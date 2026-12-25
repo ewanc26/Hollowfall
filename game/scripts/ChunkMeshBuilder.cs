@@ -44,6 +44,54 @@ public static class ChunkMeshBuilder
     /// <summary>Animated inside the water tile by a code-built shader; see <see cref="EffectsWater"/>.</summary>
     public static Material Water => EffectsWater.Material;
 
+    private static ShaderMaterial? _frost;
+
+    /// <summary>How much frost lies on the solid blocks, from 0 (none) to 1 (full): flecks that spread as it rises.</summary>
+    public static double Frost
+    {
+        get => _frostLevel;
+        set
+        {
+            _frostLevel = Math.Clamp(value, 0, 1);
+            if (_frostLevel <= 0)
+            {
+                Opaque.NextPass = null;
+                return;
+            }
+            _frost ??= new ShaderMaterial { Shader = new Shader { Code = FrostShader } };
+            _frost.SetShaderParameter("level", _frostLevel);
+            Opaque.NextPass = _frost;
+        }
+    }
+
+    private static double _frostLevel;
+
+    private const string FrostShader = """
+        shader_type spatial;
+        render_mode blend_mix, depth_draw_never;
+        uniform float level = 0.0;
+        varying vec3 world;
+        varying vec3 face;
+
+        void vertex() {
+            world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+            face = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+        }
+
+        float hash(vec3 p) {
+            return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        }
+
+        void fragment() {
+            // Step just inside the block so a face on a cell edge does not flicker.
+            vec3 p = world - face * 0.01;
+            float n = mix(hash(floor(p * 3.0)), hash(floor(p * 16.0)), 0.4);
+            ALBEDO = vec3(0.82, 0.9, 1.0);
+            ROUGHNESS = 0.35;
+            ALPHA = step(n, level * 0.75) * 0.6;
+        }
+        """;
+
     /// <summary>Returns null for an empty chunk. Each non-empty buffer becomes one surface with its own material.</summary>
     public static ArrayMesh? ToArrayMesh(ChunkMesh chunk)
     {

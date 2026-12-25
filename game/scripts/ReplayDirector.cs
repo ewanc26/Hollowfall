@@ -1,6 +1,8 @@
 using Godot;
 using Hollowfall.Core.Combat;
 using Hollowfall.Core.Dungeon;
+using Hollowfall.Core.Models;
+using Hollowfall.Core.Story;
 using Hollowfall.Core.Replay;
 
 namespace Hollowfall.Game;
@@ -32,6 +34,19 @@ public partial class ReplayDirector : Node3D
     private MeshInstance3D? _tealMark;
     private MeshInstance3D? _violetMark;
     private double _tealMarkAt = -1, _violetMarkAt = -1;
+
+    private readonly List<Node3D> _echoes = [];
+
+    /// <summary>The scrolls of the dungeon, which a ghost's note must keep clear of (set by the host).</summary>
+    public IReadOnlyList<NoteSpot> Notes { get; set; } = [];
+
+    /// <summary>Where the best earlier run left its note on this floor, and the words to show for it; null when there is none.</summary>
+    public (GhostNote At, StoryNote Words)? Echo => ShowGhost ? _echo : null;
+
+    private (GhostNote At, StoryNote Words)? _echo;
+
+    /// <summary>How many cells of wear are drawn on this floor (for tests).</summary>
+    public int WornCells { get; private set; }
 
     /// <summary>The ghost of the best earlier run on the current floor, if there is one.</summary>
     public GhostTrack? Track => _track;
@@ -90,7 +105,9 @@ public partial class ReplayDirector : Node3D
             var stored = floor >= 0 ? _store.Load(_seed, floor) : null;
             _track = stored != null && stored.RegionX == _site.RegionX && stored.RegionZ == _site.RegionZ ? new GhostTrack(stored) : null;
             _tealMarkAt = _violetMarkAt = -1;
+            ShowEchoes(_track != null ? stored : null);
         }
+        foreach (var node in _echoes) node.Visible = ShowGhost;
 
         int? index = _track != null && floor >= 0 && !_sim.FloorCompleted(floor) ? _track.IndexAt(_sim.ElapsedOn(floor)) : null;
         if (index is not { } i || !ShowGhost)
@@ -121,6 +138,46 @@ public partial class ReplayDirector : Node3D
         if (_track.VioletAt(i) && (i == 0 || !_track.VioletAt(i - 1))) ShowMark(ref _violetMark, VioletMarkColor, _track.EyeAt(i), now, ref _violetMarkAt);
         FadeMark(_tealMark, _tealMarkAt, now);
         FadeMark(_violetMark, _violetMarkAt, now);
+    }
+
+    private static readonly Color WearColor = new(0.04f, 0.03f, 0.02f, 0.4f);
+
+    /// <summary>Lays out what an earlier run left on its floor: the note where it stood last and the wear where it lingered.</summary>
+    public void ShowEchoes(RunReplay? earlier)
+    {
+        foreach (var node in _echoes) node.QueueFree();
+        _echoes.Clear();
+        _echo = null;
+        WornCells = 0;
+        if (earlier == null) return;
+
+        var mesh = new PlaneMesh { Size = new Vector2(0.7f, 0.7f) };
+        var material = new StandardMaterial3D { AlbedoColor = WearColor, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 1f };
+        foreach (var worn in FloorWear.From(earlier))
+        {
+            AddEcho(new MeshInstance3D
+            {
+                Name = "Wear",
+                Mesh = mesh,
+                MaterialOverride = material,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Position = new Vector3(worn.CellX + 0.5f, worn.CellY + 0.02f, worn.CellZ + 0.5f),
+            });
+            WornCells++;
+        }
+
+        if (GhostNotes.Place(earlier, _site, Notes) is not { } note) return;
+        _echo = (note, GhostNotes.AsStoryNote(earlier, note));
+        var scroll = ModelFactory.Build(ModelCatalog.Scroll, castShadows: false);
+        scroll.Root.Position = new Vector3((float)note.X, (float)note.Y, (float)note.Z);
+        scroll.SetGlow("seal", new Color(GhostTint, 1f));
+        AddEcho(scroll.Root);
+    }
+
+    private void AddEcho(Node3D node)
+    {
+        AddChild(node);
+        _echoes.Add(node);
     }
 
     private static readonly Color TealMarkColor = new(0.3f, 0.95f, 0.9f);
