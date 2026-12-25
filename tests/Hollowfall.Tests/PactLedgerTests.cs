@@ -42,4 +42,13 @@ public class PactLedgerTests
         foreach (var pact in Enum.GetValues<PactKind>())
             Assert.Equal(PactLedger.Entry(pact), PactLedger.Entry(pact));
     }
+
+    [Fact]
+    public void AnEntryReadsAsAJournalNote()
+    {
+        var note = PactLedger.AsStoryNote(PactKind.Showman, "Showman");
+        Assert.Equal("ledger-Showman", note.Id);
+        Assert.Equal("Showman", note.Title);
+        Assert.Equal(PactLedger.Entry(PactKind.Showman), note.Text);
+    }
 }

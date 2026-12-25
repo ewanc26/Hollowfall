@@ -1,5 +1,21 @@
 namespace Hollowfall.Core.Story;
 
+/// <summary>The washing is an omen heard once: each time health falls low, and again only after it has risen above the mark.</summary>
+public sealed class WasherOmen
+{
+    private bool _heard;
+
+    /// <summary>Call every step. True on the step the washing should sound.</summary>
+    public bool Update(double health, double maxHealth, bool alive)
+    {
+        if (!alive) return false;
+        bool low = Folklore.WasherHeard(health, maxHealth);
+        bool sounds = low && !_heard;
+        _heard = low;
+        return sounds;
+    }
+}
+
 /// <summary>
 /// Folklore as mechanics that carry no damage of their own. Each rule is a pure function of the state it reads, so it can be
 /// tested without the engine and it can never change the simulation's outcome.

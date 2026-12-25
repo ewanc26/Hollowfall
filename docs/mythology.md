@@ -53,8 +53,8 @@ Each mechanic below is a pure rule in Core, with no damage of its own unless sta
 
 | Idea | Source | Mechanic | Status |
 | --- | --- | --- | --- |
-| Bean nighe's washing | Highland tradition (see the table above) | Washing sound heard at a quarter of health or less (`Folklore.WasherHeard`), an omen only | Core rule and tests done; not yet played in the game |
-| Cailleach's frost | Gaelic tradition (see the table above) | Frost creeps up over a minute on the lowest floor only (`Folklore.FrostLevel`), shown only as frost | Core rule and tests done; not yet drawn |
+| Bean nighe's washing | Highland tradition (see the table above) | Washing sound heard once when health falls to a quarter or less (`Folklore.WasherHeard`), an omen only | In the game |
+| Cailleach's frost | Gaelic tradition (see the table above) | Frost creeps up over a minute on the lowest floor only (`Folklore.FrostLevel`), shown only as frost | In the game |
 | Brownie's cream | Lowland and Borders tradition | A small, hidden benefit when cream is left at a torch; never explained | Not started; needs torch and pickup placement |
 | Kelpie's still water | Highland and Lowland tradition | Visual lure only, no drowning rule without a test | Not started; needs water placement |
 | Selkie's hidden skin | Candidate in the list above | A collectible that changes nothing but the note describing it | Not started; needs pickup placement |

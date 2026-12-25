@@ -4,6 +4,12 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 ## [Unreleased]
 
+### Added
+
+- **What an earlier run leaves behind.** On a floor with a saved best run, faint wear marks where it stood for a second or more, and a scroll with a teal seal near where it ended reads back its time and returns. Both follow the ghost setting, and neither is saved as a note you have read.
+- **The Hollow's ledger in the journal.** Each pact taken this run has its entry there.
+- **Folklore in play.** The bean nighe's washing sounds once when health falls to a quarter, and frost spreads over the stone during the first minute on the lowest floor. Neither changes the simulation.
+
 ### Changed
 
 - Every low-poly model is rebuilt in Sculta. Each shape is a script in `tools/models`, exported to a committed mesh in `src/Hollowfall.Core/Models/Meshes`, and Core builds each model's rig (parts, pivots, parents and anchors) around it. The rig keeps its parts, pivots and anchors. The catalogue's total triangle budget rises from 4800 to 7000 (it is 6152 now); each model keeps its own budget. The redesign gives the Bean Nighe a neck that joins her head to her gown, the brownie a rounder body with big ears, the villager a wide-brimmed cap and attached arms and legs, the pedlar a hat and a pack, the selkie a flared hooded cloak, and the cu sith a low hound with a snout, flat ears and a plume tail. The hare gets tapered ears and haunches, the enemy orb and its reflected form get four orbiting shards (still all glow), the spike trap a steel rim, and the shotgun a stock behind its barrels.

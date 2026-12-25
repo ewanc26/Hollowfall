@@ -12,6 +12,17 @@ public static class PactLedger
     /// <summary>Longest entry, the same limit as the other lore notes.</summary>
     public const int MaxLength = 300;
 
+    /// <summary>A taken pact's entry as a note the journal can list, under the title the interface gives the pact.</summary>
+    public static StoryNote AsStoryNote(PactKind pact, string title) => new($"{IdPrefix}{pact}", 0, 0, title, Entry(pact));
+
+    /// <summary>The heading the journal lists entries under, in English like the other lore.</summary>
+    public const string Heading = "The Hollow's ledger";
+
+    /// <summary>Whether a journal note is a ledger entry rather than a note read in the dungeon.</summary>
+    public static bool IsEntry(StoryNote note) => note.Id.StartsWith(IdPrefix, StringComparison.Ordinal);
+
+    private const string IdPrefix = "ledger-";
+
     public static string Entry(PactKind pact) => pact switch
     {
         PactKind.Bloodsworn =>

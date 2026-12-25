@@ -804,7 +804,9 @@ public partial class Menus : CanvasLayer
     private void RefreshJournal()
     {
         var (title, notes) = JournalProvider();
-        _journalTitle.Text = notes.Count == 0 ? title : _loc.Tr("journal.notesRead", title, notes.Count);
+        // The ledger's entries are listed with the notes but were never read in the dungeon, so they are not counted.
+        int read = notes.Count(n => !PactLedger.IsEntry(n.Note));
+        _journalTitle.Text = read == 0 ? title : _loc.Tr("journal.notesRead", title, read);
         foreach (var child in _journalList.GetChildren()) child.QueueFree();
 
         if (notes.Count == 0)
