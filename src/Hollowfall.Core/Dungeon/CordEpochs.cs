@@ -36,6 +36,33 @@ public sealed class CordEpochs
         return regions[key];
     }
 
+    /// <summary>
+    /// The cut a delver can make where they stand: one for the dungeon as it was built, so holding or repeating the key does
+    /// nothing until the rooms have been rebuilt. True when a cord was cut.
+    /// </summary>
+    public bool TryDrop(long seed, DungeonSite site)
+    {
+        ArgumentNullException.ThrowIfNull(site);
+        if (Get(seed, site.RegionX, site.RegionZ) != site.CordsCut) return false;
+        return Cut(seed, site.RegionX, site.RegionZ) > site.CordsCut;
+    }
+
+    /// <summary>A store holding only the given count, to rebuild the rooms a recorded run was played in.</summary>
+    public static CordEpochs Holding(long seed, int regionX, int regionZ, int count)
+    {
+        var cords = new CordEpochs();
+        if (count > 0) cords._bySeed[seed] = new Dictionary<string, int> { [Key(regionX, regionZ)] = count };
+        return cords;
+    }
+
+    /// <summary>A copy that later cuts do not change: a world is built from the counts it started with.</summary>
+    public CordEpochs Snapshot()
+    {
+        var copy = new CordEpochs();
+        foreach (var (seed, regions) in _bySeed) copy._bySeed[seed] = new Dictionary<string, int>(regions);
+        return copy;
+    }
+
     public string ToJson()
     {
         var root = new JsonObject();
@@ -83,6 +110,7 @@ public sealed class CordEpochs
     {
         try
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
             string temp = path + ".tmp";
             File.WriteAllText(temp, ToJson());
             File.Move(temp, path, overwrite: true);

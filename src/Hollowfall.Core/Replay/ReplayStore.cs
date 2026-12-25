@@ -55,7 +55,8 @@ public sealed class ReplayStore(string directory)
     public bool TrySaveIfBest(RunReplay replay)
     {
         if (replay.Frames.Count == 0 || replay.Frames.Count > RunReplay.MaxTicks) return false;
-        if (Load(replay.Seed, replay.Floor) is { } existing && !replay.Result.Beats(existing.Result)) return false;
+        // A best run of rooms that have since been reshuffled gives way: times on other rooms do not compare.
+        if (Load(replay.Seed, replay.Floor) is { } existing && existing.Cords == replay.Cords && !replay.Result.Beats(existing.Result)) return false;
 
         try
         {

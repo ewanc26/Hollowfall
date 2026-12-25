@@ -15,7 +15,7 @@ public sealed class VoxelWorld
     public TerrainGenerator Generator { get; }
     public long Seed => Generator.Seed;
 
-    public VoxelWorld(long seed) => Generator = new TerrainGenerator(seed);
+    public VoxelWorld(long seed, Dungeon.CordEpochs? cords = null) => Generator = new TerrainGenerator(seed, cords: cords);
 
     /// <summary>When set, the world is this glued room instead of generated terrain.</summary>
     public GluedBox? Glue { get; set; }

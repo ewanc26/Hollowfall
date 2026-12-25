@@ -12,10 +12,13 @@ namespace Hollowfall.Core.Replay;
 public sealed class RunReplay
 {
     /// <summary>The file format. Bump when the byte layout changes. Format 6 records the pacts taken after each completed floor; format 5 recorded the quick item, its uses and the relic, and moved the frame control bits clear of the action flags.</summary>
-    public const int FormatVersion = 6;
+    public const int FormatVersion = 7;
 
     /// <summary>The first format that records the pacts taken after each completed floor (the pick for floor <c>f</c> sits at index <c>f</c>).</summary>
     public const int FormatVersionWithPacts = 6;
+
+    /// <summary>The format that first recorded the cords cut in the run's region. Older files load as none.</summary>
+    public const int FormatVersionWithCords = 7;
 
     /// <summary>The format that recorded only a cream count and the worn charm, before other consumables and the relic slot.</summary>
     public const int FormatVersionWithCream = 4;
@@ -79,6 +82,12 @@ public sealed class RunReplay
     /// </summary>
     public IReadOnlyList<PactKind?> PactPicks { get; init; } = [];
 
+    /// <summary>The cords cut in the region when the run's rooms were built: the same seed has other rooms at another count.</summary>
+    public int Cords { get; init; }
+
+    /// <summary>Whether this run was played in these rooms, so its ghost, note and wear belong in them.</summary>
+    public bool IsFor(Dungeon.DungeonSite site) => site.RegionX == RegionX && site.RegionZ == RegionZ && site.CordsCut == Cords;
+
     public int TickCount => Frames.Count;
 
     /// <summary>False if the file was made by a different version of the combat rules, so a replay would not reproduce it.</summary>
@@ -114,6 +123,7 @@ public static class ReplayCodec
         PutVar(o, replay.Stats.Relic is { } relic ? (uint)relic + 1 : 0);
         PutVar(o, (uint)replay.PactPicks.Count);
         foreach (var pick in replay.PactPicks) PutVar(o, pick is { } pact ? (uint)pact + 1 : 0);
+        PutVar(o, (uint)Math.Max(0, replay.Cords));
         var seed = Encoding.UTF8.GetBytes(replay.Seed.Length > RunReplay.MaxSeedLength ? replay.Seed[..RunReplay.MaxSeedLength] : replay.Seed);
         PutVar(o, (uint)seed.Length);
         o.AddRange(seed);
@@ -269,8 +279,8 @@ public static class ReplayCodec
         var r = new Reader(data[..^4]);
         if (!r.Take(4).SequenceEqual(Magic)) return null;
         int format = r.Byte();
-        if (format is not (RunReplay.FormatVersion or RunReplay.FormatVersionWithCream or RunReplay.FormatVersionWithoutItems or RunReplay.FormatVersionWithoutStats)) return null;
-        bool oldLayout = format < RunReplay.FormatVersion;
+        if (format is not (RunReplay.FormatVersion or RunReplay.FormatVersionWithPacts or RunReplay.FormatVersionWithCream or RunReplay.FormatVersionWithoutItems or RunReplay.FormatVersionWithoutStats)) return null;
+        bool oldLayout = format < RunReplay.FormatVersionWithPacts;
         int sim = r.Byte();
         var stats = new RunStats();
         if (format >= RunReplay.FormatVersionWithoutItems)
@@ -317,6 +327,8 @@ public static class ReplayCodec
                 picks[i] = code == 0 ? null : (PactKind)(code - 1);
             }
         }
+        uint cords = format >= RunReplay.FormatVersionWithCords ? r.Var() : 0;
+        if (r.Failed || cords > int.MaxValue) return null;
         uint seedLen = r.Var();
         if (r.Failed || seedLen is 0 or > RunReplay.MaxSeedLength * 4) return null;
         string seed = Encoding.UTF8.GetString(r.Take((int)seedLen));
@@ -363,6 +375,6 @@ public static class ReplayCodec
         }
         if (n != ticks || r.Left != 0) return null;
 
-        return new RunReplay(seed, regionX, regionZ, (int)floor, (int)end, new FloorRecord((OverallGrade)grade, points, millis / 1000.0), frames, sim) { Stats = stats, PactPicks = picks };
+        return new RunReplay(seed, regionX, regionZ, (int)floor, (int)end, new FloorRecord((OverallGrade)grade, points, millis / 1000.0), frames, sim) { Stats = stats, PactPicks = picks, Cords = (int)cords };
     }
 }

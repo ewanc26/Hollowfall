@@ -8,6 +8,7 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 - **What an earlier run leaves behind.** On a floor with a saved best run, faint wear marks where it stood for a second or more, and a scroll with a teal seal near where it ended reads back its time and returns. Both follow the ghost setting, and neither is saved as a note you have read.
 - **The Hollow's ledger in the journal.** Each pact taken this run has its entry there.
+- **Cutting the cord.** N (Back on a gamepad) in the dungeon cuts it: the region's rooms are different the next time the world loads. Run files are now format 7 and carry the cut count; older files still load.
 - **Folklore in play.** The bean nighe's washing sounds once when health falls to a quarter, and frost spreads over the stone during the first minute on the lowest floor. Neither changes the simulation.
 
 ### Changed

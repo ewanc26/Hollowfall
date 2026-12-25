@@ -92,7 +92,7 @@ public partial class ReplayDirector : Node3D
     public void OnFloorCompleted(FloorCompleted e)
     {
         if (!_exactSteps) return;
-        var replay = _recorder.Finish(_seed, _site.RegionX, _site.RegionZ, e.Floor, new FloorRecord(e.Result.Overall, e.Result.Points, e.Seconds), _stats);
+        var replay = _recorder.Finish(_seed, _site.RegionX, _site.RegionZ, e.Floor, new FloorRecord(e.Result.Overall, e.Result.Points, e.Seconds), _stats, _site.CordsCut);
         if (replay != null && _store.TrySaveIfBest(replay)) GD.Print($"Hollowfall: saved the best run of floor {e.Floor + 1} ({replay.TickCount} steps)");
     }
 
@@ -103,7 +103,7 @@ public partial class ReplayDirector : Node3D
         {
             _trackFloor = floor;
             var stored = floor >= 0 ? _store.Load(_seed, floor) : null;
-            _track = stored != null && stored.RegionX == _site.RegionX && stored.RegionZ == _site.RegionZ ? new GhostTrack(stored) : null;
+            _track = stored != null && stored.IsFor(_site) ? new GhostTrack(stored) : null;
             _tealMarkAt = _violetMarkAt = -1;
             ShowEchoes(_track != null ? stored : null);
         }

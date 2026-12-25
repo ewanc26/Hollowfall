@@ -173,4 +173,6 @@ The seventh Warden's cord is the path. Each delver's cut is one reshuffle of one
 - **What stays.** The site's origin, its surface height and its floor count, so the terrain and the entrance stay where they were.
 - **Where it is kept.** `cords.json` under `DataHome` (`HOLLOWFALL_CORDS` overrides it). It is bounded (100 seeds, 256 regions each), read defensively, and saved atomically.
 - **When it happens.** The next time the region's dungeon is built. A cut made in a room does not change the room you stand in.
-- **Not done yet.** Dropping the cord in the game (a key press, which needs a `GameAction`), and the notes describing the same rooms from the other side. Both are still to do.
+- **Cutting it.** Press N (Back on a gamepad) while in the dungeon. One cut counts for the dungeon as it was built.
+- **Recorded runs.** A replay carries the cut count (format 7). A ghost, its note and its wear only appear in the rooms they were run in, and the first run of new rooms replaces the stored best. Best times in `records.json` are still kept by seed and floor, so they span reshuffles.
+- **Not done yet.** The notes describing the same rooms from the other side.

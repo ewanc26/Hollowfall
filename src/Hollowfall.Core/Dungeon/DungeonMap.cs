@@ -31,7 +31,7 @@ public sealed class DungeonMap
     {
         _terrain = terrain;
         _seed = terrain.Seed;
-        _cords = cords;
+        _cords = cords?.Snapshot();
     }
 
     public static int RegionOfChunk(int chunkCoord) => (int)Math.Floor(chunkCoord / (double)ChunksPerRegion);
@@ -60,7 +60,7 @@ public sealed class DungeonMap
             // The rooms take their seed from the region's cut cords. Zero cords keeps the original seed, so an untouched region is unchanged.
             int cuts = _cords?.Get(_seed, rx, rz) ?? 0;
             long siteSeed = (long)SeedHash.Hash(_seed, rx, rz, cuts == 0 ? 450 : ReshuffleSalt + cuts);
-            return new DungeonSite(siteSeed, rx, rz, originX, originZ, localX, localZ, surfaceY, floors);
+            return new DungeonSite(siteSeed, rx, rz, originX, originZ, localX, localZ, surfaceY, floors) { CordsCut = cuts };
         }
         return null;
     }

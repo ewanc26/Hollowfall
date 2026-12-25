@@ -250,6 +250,8 @@ public static class InterfaceStrings
             G("banner.meteor", "METEOR", "MEATAN", ReviewStatus.Likely, "WK", "meatan, meteor; capitals for the banner"),
             G("banner.meteor2", "METEOR x2", "MEATAN x2", ReviewStatus.Likely, "WK", "as banner.meteor; the x2 is kept"),
             // ---- pacts (offered between floors; English only until a speaker checks the lines) ----
+            T(ActionKey(GameAction.DropCord), "Cut the cord"),
+            T("cord.cut", "The cord parts. The rooms below will not be the same when you return."),
             T("pact.title", "THE DUNGEON OFFERS A PACT"),
             T("pact.strength", "its strength follows your style rank"),
             T("pact.boon", "Boon"),

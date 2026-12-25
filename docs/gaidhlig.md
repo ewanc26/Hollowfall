@@ -143,7 +143,7 @@ Generated from the data by `GaelicDocsTests`; do not edit by hand. "Untranslated
 
 ### Interface
 
-Verified 28, Likely 118, NeedsReview 44, no Gàidhlig yet 27.
+Verified 28, Likely 118, NeedsReview 44, no Gàidhlig yet 29.
 
 | Key | English | Gàidhlig | Status | Source | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -332,6 +332,8 @@ Verified 28, Likely 118, NeedsReview 44, no Gàidhlig yet 27.
 | `banner.noPortal` | can't place a portal there ({0}) | chan urrainn dhut portail a chur an sin ({0}) | Likely | WK | cha(n) urrainn dhut, you cannot; a chur an sin, to put it there; composed |
 | `banner.meteor` | METEOR | MEATAN | Likely | WK | meatan, meteor; capitals for the banner |
 | `banner.meteor2` | METEOR x2 | MEATAN x2 | Likely | WK | as banner.meteor; the x2 is kept |
+| `action.dropCord` | Cut the cord | (English shown) | Untranslated |  | no verified Gàidhlig; English is shown |
+| `cord.cut` | The cord parts. The rooms below will not be the same when you return. | (English shown) | Untranslated |  | no verified Gàidhlig; English is shown |
 | `pact.title` | THE DUNGEON OFFERS A PACT | (English shown) | Untranslated |  | no verified Gàidhlig; English is shown |
 | `pact.strength` | its strength follows your style rank | (English shown) | Untranslated |  | no verified Gàidhlig; English is shown |
 | `pact.boon` | Boon | (English shown) | Untranslated |  | no verified Gàidhlig; English is shown |

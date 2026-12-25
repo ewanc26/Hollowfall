@@ -419,7 +419,7 @@ public partial class Menus : CanvasLayer
             Task.Run(() =>
             {
                 var world = new VoxelWorld(worldSeed);
-                var entries = DailyBoard.Build(store.LoadAll(seed), r => ReplayRunner.Verify(r, world, out _));
+                var entries = DailyBoard.Build(store.LoadAll(seed), r => ReplayRunner.Verify(r, r.Cords == 0 ? world : ReplayRunner.WorldFor(r), out _));
                 string text = entries.Count == 0
                     ? _loc.Tr("title.boardNone")
                     : string.Join("\n", entries.Select(e => _loc.Tr("title.boardRow", e.Floor + 1, e.Result.Grade, e.Result.Points, e.Result.Seconds.ToString("0.0"))));

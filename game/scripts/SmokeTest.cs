@@ -37,6 +37,7 @@ public partial class SmokeTest : Node
         System.Environment.SetEnvironmentVariable("HOLLOWFALL_RECORDS", recordsPath);
         string relationsPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"hollowfall-smoke-relations-{System.Environment.ProcessId}.json");
         System.Environment.SetEnvironmentVariable("HOLLOWFALL_RELATIONS", relationsPath);
+        System.Environment.SetEnvironmentVariable("HOLLOWFALL_CORDS", System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"hollowfall-smoke-cords-{System.Environment.ProcessId}.json"));
         System.Environment.SetEnvironmentVariable("HOLLOWFALL_SEED", null);
 
         Check("both fonts load as real fonts, not the fallback", () =>
@@ -209,6 +210,7 @@ public partial class SmokeTest : Node
             CheckLedgerInJournal(main);
             CheckGhostNoteAndWear(main);
             CheckFrost(main);
+            CheckCordCut(main);
             await CheckWashingAsync(main);
             await CheckReplaySavedByARealRunAsync(main);
             CheckUiScaling(main);
@@ -1142,6 +1144,19 @@ public partial class SmokeTest : Node
                 if (Hollowfall.Core.Replay.GhostNotes.Place(run, site, notes) != null) return run;
             }
         throw new InvalidOperationException("no clear cell on floor 0");
+    }
+
+    private void CheckCordCut(Main main)
+    {
+        Check("cutting the cord saves one cut, once, and the next world has other rooms", () =>
+        {
+            var site = main.Combat!.Site;
+            bool first = main.DropCord();
+            bool second = main.DropCord();
+            var saved = Hollowfall.Core.Dungeon.CordEpochs.Load(Main.Data.CordsPath);
+            var rebuilt = new VoxelWorld(main.World.Seed, saved).Generator.Dungeons!.GetSite(site.RegionX, site.RegionZ)!;
+            return first && !second && site.CordsCut == 0 && rebuilt.CordsCut == 1 && !rebuilt.Spawns.SequenceEqual(site.Spawns);
+        });
     }
 
     private void CheckFrost(Main main)
