@@ -64,6 +64,37 @@ public class CordEpochsTests
     }
 
     [Fact]
+    public void AStoreFilledToItsLimitsLoadsBack()
+    {
+        // The longest keys and counts the file can hold, so the size limit must cover the entry limits.
+        var regions = string.Join(",", Enumerable.Range(0, CordEpochs.MaxRegionsPerSeed)
+            .Select(r => $"\"{int.MinValue + r},{int.MinValue}\":{int.MaxValue}"));
+        var json = "{" + string.Join(",", Enumerable.Range(0, CordEpochs.MaxSeeds)
+            .Select(s => $"\"{long.MinValue + s}\":{{{regions}}}")) + "}";
+
+        string path = Path.GetTempFileName();
+        try
+        {
+            Assert.True(CordEpochs.FromJson(json).TrySave(path));
+            var back = CordEpochs.Load(path);
+            Assert.Equal(int.MaxValue, back.Get(long.MinValue, int.MinValue, int.MinValue));
+            Assert.Equal(int.MaxValue, back.Get(long.MinValue + CordEpochs.MaxSeeds - 1, int.MinValue + CordEpochs.MaxRegionsPerSeed - 1, int.MinValue));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData("{\"5\":{\"0,0\":1,\"0,0\":2}}")]
+    [InlineData("{\"5\":{\"0,0\":1},\"5\":{\"0,0\":2}}")]
+    [InlineData("{\"\\udc00\":{}}")]
+    [InlineData("{\"5\":{\"\\udc00\":1}}")]
+    public void RepeatedOrUnreadableKeysLoadAsEmptyWithoutThrowing(string json) =>
+        Assert.Equal(0, CordEpochs.FromJson(json).Get(5, 0, 0));
+
+    [Fact]
     public void SavesAndLoadsFromAFile()
     {
         string dir = Path.Combine(Path.GetTempPath(), "hollowfall-cords-" + Guid.NewGuid().ToString("N"));
