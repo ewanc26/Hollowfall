@@ -6,6 +6,7 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 
 ### Added
 
+- **A headless agent and a soak harness.** `Hollowfall.Core.Agents` plays the first floor with a utility-scored policy, A* paths, a stuck watchdog and per-step invariants, with no engine. `Hollowfall.Cli --soak <runs>` writes one JSON line per run, a summary, and a replayable share string for every failure. Each run depends only on its seed. The baseline clears no floor yet (see `docs/ai.md`).
 - **What an earlier run leaves behind.** On a floor with a saved best run, faint wear marks where it stood for a second or more, and a scroll with a teal seal near where it ended reads back its time and returns. Both follow the ghost setting, and neither is saved as a note you have read.
 - **The Hollow's ledger in the journal.** Each pact taken this run has its entry there.
 - **Cutting the cord.** N (Back on a gamepad) in the dungeon cuts it: the region's rooms are different the next time the world loads. Run files are now format 7 and carry the cut count; older files still load.
@@ -18,8 +19,6 @@ Everything that changes for someone using Hollowfall goes here, newest first, in
 ## [1.5.0] - 2026-12-11
 
 ### Added
-
-- **A headless agent and a soak harness.** `Hollowfall.Core.Agents` plays the first floor with a utility-scored policy, A* paths, a stuck watchdog and per-step invariants, with no engine. `Hollowfall.Cli --soak <runs>` writes one JSON line per run, a summary, and a replayable share string for every failure. Each run depends only on its seed. The baseline clears no floor yet (see `docs/ai.md`).
 
 - **The twin gate's bar at the crosshair.** The HUD's portal cue kept pace with the Twin Gate: beside the chevron and diamond words the crosshair now carries the bar's own word too, hidden entirely until a third opening actually stands (pact-only space, not clutter for the two-slot game). The smoke test checks all three words in the real scene, matches them to the string table, and that the bar's word stays hidden with only the pair placed.
 
