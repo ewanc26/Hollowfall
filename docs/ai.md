@@ -1,6 +1,6 @@
 # AI: the headless agent and its harness
 
-Status note for the `feat/agent-harness` branch. This covers the research behind the game AI, what is built, what the numbers say, and what is next.
+Status note for the headless agent. This covers the research behind the game AI, what is built, what the numbers say, and what is next.
 
 ## What is built
 
@@ -13,7 +13,7 @@ The harness lives in `Hollowfall.Core.Agents` (no engine dependency) and runs fr
 | Watchdog | `AgentRunner.cs` (`StuckWatch`) | Frees an agent that stops getting closer to its goal for 60 ticks, so it explores for 90 ticks instead of pressing into a wall. |
 | Runner | `AgentRunner.cs` | Plays the first floor through `PortalWalker.Step` and `ReplayRecorder.Capture`, so every tick is quantised before the sim sees it. |
 | Invariants | `AgentInvariants.cs` | Each step: finite positions, no fall out of the dungeon, health in range. A break ends the run as `Failed`. |
-| Records | `SoakReport.cs` | One compact JSON line per run and a summary. A failed run's frames are saved as a share string. |
+| Records | `SoakReport.cs` | One compact JSON line per run and a summary. A failed run's frames are saved as a share string, and the command exits 1. |
 | CLI | `src/Hollowfall.Cli/Soak.cs` | `--soak <runs> [--seed-prefix <text>] [--out <dir>] [--ticks <n>]` |
 
 The soak writes `runs.jsonl`, `summary.json` and `failures/<seed>.share`. The output folder `soak-out/` is git-ignored.
@@ -77,11 +77,10 @@ A 20-seed soak (`--seed-prefix doc`, 180 s of game time per run):
 
 Mean kills 0.45, mean rooms visited 1.55. No run failed an invariant or threw.
 
-The policy does not clear a floor yet. The blocker is the descent: the agent has to reach the next floor's entrance, and the path search does not always find a route to it. Until that works, the replay-verification path for a cleared floor is only covered by the live-to-replay test, not by a real clear.
+The policy does not clear a floor yet. The blocker is that the agent does not get far enough to descend (see the status above). Until that works, the replay-verification path for a cleared floor is only covered by the live-to-replay test, not by a real clear.
 
 ## What is next
 
-1. **Descent.** Make chase routes flat, so the agent does not chase into spike rooms, and let seek and descend work once chase is quiet. This unlocks a cleared run for the replay tests.
+1. **Descent.** Find why seek does not carry the agent out of its first room (see the status above). This unlocks a cleared run for the replay tests.
 2. **Balance telemetry.** Add per-floor kills, damage taken and time to the summary, and a fixed-seed baseline that CI can compare against.
 3. **World expansion (not started).** Biomes, factions and ecologies that interact, and events that emerge from systems. This needs the relationship system in `docs/relations.md` to be extended rather than replaced. Any change to `CombatSim` behaviour needs a `SimVersion` bump.
-4. **Smoke test.** `./run-smoke-test.sh` has not run. The Godot editor cannot write to `~/Library/Application Support/Godot` from the sandbox, and it needs the user's approval to run outside it.

@@ -105,7 +105,7 @@ public sealed class RouteFollower
         }
 
         if (portals.Violet is { } violet && portals.Linked)
-            return new RouteCommand(Flat(violet.Frame.Center), null, false, false, RouteState.Crossing, remaining);
+            return new RouteCommand(violet.Frame.Center, null, false, false, RouteState.Crossing, remaining);
 
         if (tick - _hopStart > HopBudgetTicks)
         {
@@ -163,8 +163,6 @@ public sealed class RouteFollower
 
     /// <summary>The middle of a spot's cell, at its feet height.</summary>
     public static Vec3 Centre(Spot s) => new(s.X + 0.5, s.Y, s.Z + 0.5);
-
-    private static Vec3 Flat(Vec3 p) => new(p.X, p.Y, p.Z);
 
     /// <summary>
     /// Whether a route stays on its ground: no gap hop, and no step that rises or drops more than one block from the one before it.
