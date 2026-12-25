@@ -7,13 +7,14 @@ namespace Hollowfall.Core.Dungeon;
 /// How many times a delver has cut a cord in each dungeon region of a seed. Each cut is one reshuffle: the next time that region's
 /// dungeon is built, its rooms come out differently, while its site, the surface and the terrain stay exactly where they were.
 /// Kept by seed, saved as JSON beside the other progress, bounded in size, and read defensively: a damaged file loses only its bad
-/// entries, and nothing here can stop the game from loading.
+/// entries (a file that is not valid JSON, or repeats a key, loads as empty), and nothing here can stop the game from loading.
 /// </summary>
 public sealed class CordEpochs
 {
     public const int MaxSeeds = 100;
     public const int MaxRegionsPerSeed = 256;
-    public const int MaxFileBytes = 64 * 1024;
+    /// <summary>Must stay above the largest file the two limits above allow (under 1 MB), or a full store would not load again.</summary>
+    public const int MaxFileBytes = 1024 * 1024;
 
     private readonly Dictionary<long, Dictionary<string, int>> _bySeed = [];
 
@@ -54,7 +55,7 @@ public sealed class CordEpochs
         if (string.IsNullOrEmpty(json)) return cords;
         try
         {
-            if (JsonNode.Parse(json) is not JsonObject root) return cords;
+            if (JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false, MaxDepth = 4 }) is not JsonObject root) return cords;
             foreach (var (seedKey, regionsNode) in root)
             {
                 if (cords._bySeed.Count >= MaxSeeds) break;
@@ -70,7 +71,7 @@ public sealed class CordEpochs
                 if (kept.Count > 0) cords._bySeed[seed] = kept;
             }
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException or FormatException)
         {
             return new CordEpochs();
         }
