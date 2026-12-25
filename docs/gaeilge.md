@@ -287,6 +287,8 @@ Bí gasta. Faigh sláinte trí ghortú. | NeedsReview | FGB WKI | composed from 
 | `banner.noPortal` | can't place a portal there ({0}) | Ní féidir portail a chur ansin ({0}) | Likely | FGB | ní féidir, cannot; ansin, there; composed |
 | `banner.meteor` | METEOR | MEATAN | Likely | FGB | meatán, meteor; capitals for the banner |
 | `banner.meteor2` | METEOR x2 | MEATAN x2 | Likely | FGB | as banner.meteor; the x2 is kept |
+| `action.dropCord` | Cut the cord | Gearr an téad | NeedsReview | FGB | FGB gearr, cut; téad, a cord or rope; composed, needs a speaker |
+| `cord.cut` | The cord parts. The rooms below will not be the same when you return. | Scarann an téad. Ní bheidh na seomraí thíos mar an gcéanna nuair a fhillfidh tú. | NeedsReview | FGB | composed sentence: scar, to part; seomra, room; fill, return; needs a speaker |
 | `pact.title` | THE DUNGEON OFFERS A PACT |  | Untranslated |  |  |
 | `pact.strength` | its strength follows your style rank |  | Untranslated |  |  |
 | `pact.boon` | Boon |  | Untranslated |  |  |
@@ -320,7 +322,7 @@ Bí gasta. Faigh sláinte trí ghortú. | NeedsReview | FGB WKI | composed from 
 | `rank.apocalyptic` | APOCALYPTIC | APACAILIPT | NeedsReview | WKI | coined from the WKI Irish for an apocalypse; the adjective's form needs a speaker |
 | `rank.legendary` | LEGENDARY | MIOTASACH | NeedsReview | FGB | coined from miotas, a myth, for legendary; needs a speaker |
 
-Counts: Verified 26, Likely 110, NeedsReview 54, no Gaeilge yet 27.
+Counts: Verified 26, Likely 110, NeedsReview 56, no Gaeilge yet 27.
 
 <!-- END GENERATED IRISH TABLES -->
 

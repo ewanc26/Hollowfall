@@ -27,6 +27,7 @@ public enum GameAction
     Slam,
     FireMortar,
     UseItem,
+    DropCord,
 }
 
 public enum ActionGroup
@@ -151,6 +152,7 @@ public static class ActionInfo
         GameAction.Slam => "Slam",
         GameAction.FireMortar => "Fire block mortar",
         GameAction.UseItem => "Use quick item",
+        GameAction.DropCord => "Cut the cord",
         _ => "Pause menu",
     };
 
@@ -303,6 +305,7 @@ public sealed class BindingMap
             GameAction.Slam => Binding.Key("X"),
             GameAction.FireMortar => Binding.Key("T"),
             GameAction.UseItem => Binding.Key("H"),
+            GameAction.DropCord => Binding.Key("N"),
             GameAction.Pause => PauseKey,
             _ => null,
         };
@@ -331,6 +334,7 @@ public sealed class BindingMap
             GameAction.Slam => Binding.Button("DpadUp"),
             GameAction.FireMortar => Binding.Button("DpadLeft"),
             GameAction.UseItem => Binding.Button("DpadRight"),
+            GameAction.DropCord => Binding.Button("Back"),
             GameAction.Pause => Binding.Button("Start"),
             _ => null,
         };

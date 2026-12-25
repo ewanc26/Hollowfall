@@ -41,6 +41,9 @@ public sealed class DungeonSite
     /// <summary>Y of the plaza paving: the terrain surface at the entrance.</summary>
     public int SurfaceY { get; }
 
+    /// <summary>How many cords had been cut in the region when these rooms were built.</summary>
+    public int CordsCut { get; init; }
+
     public IReadOnlyList<FloorLayout> Floors => _floors;
     public int FloorCount => _floors.Count;
 

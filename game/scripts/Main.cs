@@ -50,6 +50,7 @@ public partial class Main : Node3D
     private PedlarDirector? _pedlar;
     private PactDirector? _pacts;
     private OmenDirector? _omens;
+    private CordEpochs _cords = new();
 
     /// <summary>The washing and the frost, or null with no dungeon.</summary>
     public OmenDirector? Omens => _omens;
@@ -167,7 +168,8 @@ public partial class Main : Node3D
 
         string seedText = System.Environment.GetEnvironmentVariable("HOLLOWFALL_SEED") is { Length: > 0 and <= 100 } s ? s : Settings.Seed;
         bool gluedLevel = System.Environment.GetEnvironmentVariable("HOLLOWFALL_LEVEL") == "glued" || DevRequests.TakeGluedRoom();
-        World = new VoxelWorld(TerrainGenerator.SeedFromString(seedText));
+        _cords = CordEpochs.Load(Data.CordsPath); // the dungeon's rooms are built from the cords cut before now
+        World = new VoxelWorld(TerrainGenerator.SeedFromString(seedText), _cords);
         if (gluedLevel) World.Glue = GluedTestLevel.Create();
         _seedName = seedText;
         _records = RunRecords.Load(RecordsPath);
@@ -542,6 +544,18 @@ public partial class Main : Node3D
         return new Vector3(site.EntranceX + 0.5f, DungeonSite.FloorY(floor) + 1, site.EntranceZ + 0.5f);
     }
 
+    /// <summary>
+    /// Cuts the cord in the dungeon the player is in, once: the rooms are rebuilt differently the next time the world is loaded.
+    /// The floors underfoot stay as they are.
+    /// </summary>
+    public bool DropCord()
+    {
+        if (Combat == null || !_cords.TryDrop(World.Seed, Combat.Site)) return false;
+        if (!_cords.TrySave(Data.CordsPath)) GD.PushWarning($"Hollowfall: could not save {Data.CordsPath}");
+        _storyUi.ShowCaption(_loc.Tr("cord.cut"), 6);
+        return true;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         var dead = Combat?.Sim.Dead ?? false;
@@ -573,6 +587,7 @@ public partial class Main : Node3D
             if (_player.TakeSlamLanding() is { } fall) Combat.Sim.Slam(view.Feet, fall);
             Combat.Step(delta, view, actions);
             var (floor, vitals) = (Combat.Sim.CurrentFloor, Combat.Sim.Vitals);
+            if (!Combat.Sim.Dead && floor >= 0 && InputMapper.JustPressed(GameAction.DropCord)) DropCord();
             _omens?.Update(floor, floor >= 0 ? Combat.Sim.ElapsedOn(floor) : 0, vitals.Health, vitals.Max, !Combat.Sim.Dead);
             foreach (var impact in Combat.LastEvents.OfType<MeteorImpact>()) _player.KeepSpeed(impact.SpeedKept);
             // Fell into a pit: the sim says where it is safe, and the body goes there (the replay records the new place on the next step).

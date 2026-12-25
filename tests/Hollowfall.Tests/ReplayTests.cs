@@ -170,8 +170,8 @@ public class ReplayTests
         Assert.Equal(ExpectedGoldenChecksum, ReplayCodec.Fnv32(bytes));
     }
 
-    private const int ExpectedGoldenLength = 4515;
-    private const uint ExpectedGoldenChecksum = 1517340987; // sim 18: the Open Hand burden changes a run's outcome, not its bytes
+    private const int ExpectedGoldenLength = 4516;
+    private const uint ExpectedGoldenChecksum = 3241490839; // format 7: one byte for the cord count
 
     [Fact]
     public void FileSizesStaySane()

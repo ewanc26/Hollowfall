@@ -42,7 +42,7 @@ if (args is ["--verify", var verifyText])
     }
     Console.WriteLine($"seed {toVerify.Seed}, floor {toVerify.Floor + 1}, grade {toVerify.Result.Grade}, {toVerify.Result.Points} points, {toVerify.Result.Seconds:F1} s, sim {toVerify.SimVersionRecorded}");
     if (!toVerify.IsVerifiable) { Console.WriteLine("recorded under different combat rules: it loads but cannot be verified"); return; }
-    var world = new Hollowfall.Core.World.VoxelWorld(Hollowfall.Core.Terrain.TerrainGenerator.SeedFromString(toVerify.Seed));
+    var world = Hollowfall.Core.Replay.ReplayRunner.WorldFor(toVerify);
     if (Hollowfall.Core.Replay.ReplayRunner.Verify(toVerify, world, out var outcome))
         Console.WriteLine($"verified in {outcome.Ticks} steps: {toVerify.Result.Grade} {toVerify.Result.Points} points, {toVerify.Result.Seconds:F1} s");
     else

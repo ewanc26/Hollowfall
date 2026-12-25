@@ -31,6 +31,10 @@ public static class IrishStrings
         var m = new Dictionary<string, E>
         {
             // ---- shared menu words ----
+            // ---- the cord (composed; held back behind the English until a speaker checks the lines) ----
+            [Action(GameAction.DropCord)] = new("Gearr an téad", ReviewStatus.NeedsReview, "FGB", "FGB gearr, cut; téad, a cord or rope; composed, needs a speaker"),
+            ["cord.cut"] = new("Scarann an téad. Ní bheidh na seomraí thíos mar an gcéanna nuair a fhillfidh tú.", ReviewStatus.NeedsReview, "FGB", "composed sentence: scar, to part; seomra, room; fill, return; needs a speaker"),
+
             ["menu.play"] = new("Imir", ReviewStatus.Verified, "FGB", "FGB imir: imir cluiche, to play a game. The imperative used as the button word"),
             ["menu.settings"] = new("Socruithe", ReviewStatus.Verified, "FFI FGB", "Firefox as Gaeilge's word for Settings; FGB socruithe, arrangements or settings"),
             ["menu.controls"] = new("Rialú", ReviewStatus.Likely, "FGB", "FGB rialú, the act of controlling; whether the plural rialtáin suits a heading needs a speaker"),

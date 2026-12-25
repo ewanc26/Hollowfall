@@ -40,11 +40,18 @@ public static class ReplayRunner
     /// Re-simulates a replay on a fresh sim and checks it really completed its floor on its last step with the grade it claims.
     /// This is what makes a stored run a verified one. False if the world or site does not match, or the rules have changed.
     /// </summary>
+    /// <summary>A fresh world with the rooms a run was played in, to verify it against.</summary>
+    public static VoxelWorld WorldFor(RunReplay replay)
+    {
+        long seed = Terrain.TerrainGenerator.SeedFromString(replay.Seed);
+        return new VoxelWorld(seed, Dungeon.CordEpochs.Holding(seed, replay.RegionX, replay.RegionZ, replay.Cords));
+    }
+
     public static bool Verify(RunReplay replay, VoxelWorld world, out ReplayOutcome outcome)
     {
         outcome = default;
         if (!replay.IsVerifiable || world.Seed != Terrain.TerrainGenerator.SeedFromString(replay.Seed)) return false;
-        if (world.Generator.Dungeons?.GetSite(replay.RegionX, replay.RegionZ) is not { } site || replay.Floor >= site.FloorCount) return false;
+        if (world.Generator.Dungeons?.GetSite(replay.RegionX, replay.RegionZ) is not { } site || !replay.IsFor(site) || replay.Floor >= site.FloorCount) return false;
 
         // The game plays with the relationship system on, so the re-simulation does too (creatures use ids and can be shot).
         var sim = new CombatSim(world, site, replay.Stats);

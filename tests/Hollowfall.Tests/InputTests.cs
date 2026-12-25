@@ -53,9 +53,9 @@ public class BindingMapTests
         Assert.Equal(Binding.Key("K"), m.Get(GameAction.Parry, Slot.KeyboardMouse));
         Assert.Equal(Binding.Button("X"), m.Get(GameAction.Parry, Slot.Gamepad)); // untouched
 
-        Assert.Equal(RebindOutcome.Ok, m.Rebind(GameAction.Parry, Binding.Button("Back")));
+        Assert.Equal(RebindOutcome.Ok, m.Rebind(GameAction.Parry, Binding.Button("Guide")));
         Assert.Equal(Binding.Key("K"), m.Get(GameAction.Parry, Slot.KeyboardMouse));
-        Assert.Equal(Binding.Button("Back"), m.Get(GameAction.Parry, Slot.Gamepad));
+        Assert.Equal(Binding.Button("Guide"), m.Get(GameAction.Parry, Slot.Gamepad));
     }
 
     [Fact]

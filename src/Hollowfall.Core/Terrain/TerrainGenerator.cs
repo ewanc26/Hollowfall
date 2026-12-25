@@ -37,10 +37,10 @@ public sealed class TerrainGenerator
     /// <summary>Where villages stand in this world, and the plan of each.</summary>
     public VillagePlanner Villages { get; }
 
-    public TerrainGenerator(long seed, bool enableDungeons = true)
+    public TerrainGenerator(long seed, bool enableDungeons = true, Dungeon.CordEpochs? cords = null)
     {
         Seed = seed;
-        Dungeons = enableDungeons ? new DungeonMap(this) : null;
+        Dungeons = enableDungeons ? new DungeonMap(this, cords) : null;
         _continent = new PerlinNoise(SeedHash.Derive(seed, 1));
         _hills = new PerlinNoise(SeedHash.Derive(seed, 2));
         _ridge = new PerlinNoise(SeedHash.Derive(seed, 3));
