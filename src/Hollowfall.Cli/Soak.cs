@@ -6,7 +6,7 @@ using Hollowfall.Core.World;
 /// <summary>
 /// <c>--soak &lt;runs&gt; [--seed-prefix &lt;text&gt;] [--out &lt;dir&gt;] [--ticks &lt;n&gt;]</c>: plays the headless agent on the first floor of
 /// <c>&lt;prefix&gt;-0</c> .. <c>&lt;prefix&gt;-(runs-1)</c> and writes <c>runs.jsonl</c> (one line per run), <c>summary.json</c>, and
-/// <c>failures/&lt;seed&gt;.share</c> for every failed run. Each run depends only on its seed, so a failure reproduces from the seed alone.
+/// <c>failures/&lt;seed&gt;.share</c> for every failed run. Exits 1 if any run failed and 2 on bad arguments. Each run depends only on its seed, so a failure reproduces from the seed alone.
 /// </summary>
 internal static class Soak
 {
@@ -18,6 +18,7 @@ internal static class Soak
         {
             Console.Error.WriteLine(error);
             Console.Error.WriteLine("usage: --soak <runs> [--seed-prefix <text>] [--out <dir>] [--ticks <n>]");
+            Environment.ExitCode = 2;
             return;
         }
 
@@ -61,6 +62,7 @@ internal static class Soak
         File.WriteAllText(Path.Combine(outDir, "summary.json"), SoakReport.ToJson(summary) + Environment.NewLine);
         Console.WriteLine($"\n{summary.Runs} runs in {sw.Elapsed.TotalSeconds:F0} s: {summary.Cleared} cleared, {summary.Died} died, {summary.TimedOut} timed out, {summary.Failed} failed, {summary.Skipped} skipped (no dungeon).");
         Console.WriteLine($"Written to {Path.GetFullPath(outDir)}");
+        if (summary.Failed > 0) Environment.ExitCode = 1;
     }
 
     /// <summary>The first dungeon found by searching outward from the origin's regions, or null when there is none in range.</summary>

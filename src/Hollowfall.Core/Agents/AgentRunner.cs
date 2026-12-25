@@ -215,7 +215,7 @@ public static class AgentRunner
                     if (e is FloorCompleted c && c.Floor == floor)
                     {
                         // The floor is done on this very tick, so the run so far is the replay.
-                        replay = rec.Finish(seedName, regionX, regionZ, floor, new FloorRecord(c.Result.Overall, c.Result.Points, c.Seconds));
+                        replay = rec.Finish(seedName, regionX, regionZ, floor, new FloorRecord(c.Result.Overall, c.Result.Points, c.Seconds), cords: site.CordsCut);
                         outcome = AgentOutcome.Cleared;
                     }
                 }
