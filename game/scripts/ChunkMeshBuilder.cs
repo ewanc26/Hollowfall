@@ -88,7 +88,7 @@ public static class ChunkMeshBuilder
             float n = mix(hash(floor(p * 3.0)), hash(floor(p * 16.0)), 0.4);
             ALBEDO = vec3(0.82, 0.9, 1.0);
             ROUGHNESS = 0.35;
-            ALPHA = step(n, level * 0.75) * 0.6;
+            ALPHA = step(n, level * 0.27) * 0.38;
         }
         """;
 
