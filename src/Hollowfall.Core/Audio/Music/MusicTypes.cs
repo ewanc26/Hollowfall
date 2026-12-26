@@ -289,8 +289,6 @@ public static class MusicTuning
     /// <summary>The whole mix is scaled by this while paused.</summary>
     public const double PauseLevel = 0.6;
 
-    // ---- combat detection ------------------------------------------------------------------
-
     /// <summary>Combat starts the moment an enemy is near or an encounter begins, and only ends after this long with neither, so counts flickering do not flicker the music.</summary>
     public const double CombatHoldSeconds = 5.0;
 

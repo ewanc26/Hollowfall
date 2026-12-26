@@ -107,8 +107,6 @@ public static class ReplayCodec
     /// <summary>The largest file we will read or write.</summary>
     public const int MaxFileBytes = 2 * 1024 * 1024;
 
-    // ---- encoding ---------------------------------------------------------------------------
-
     public static byte[] Encode(RunReplay replay)
     {
         var o = new List<byte>(Math.Min(replay.TickCount * 8 + 64, MaxFileBytes));
@@ -192,8 +190,6 @@ public static class ReplayCodec
         }
         return h;
     }
-
-    // ---- decoding ---------------------------------------------------------------------------
 
     /// <summary>Reads a run file. Never throws: anything damaged, oversized or out of range gives false.</summary>
     public static bool TryDecode(ReadOnlySpan<byte> data, out RunReplay? replay)

@@ -49,8 +49,6 @@ public static class StoryBook
         "Ysolde", "Corvane", "Maren", "Edric", "Sabine", "Orsolo", "Thessaly", "Garrick",
     ];
 
-    // ---- the opening ---------------------------------------------------------------------------
-
     /// <summary>The first line of the opening crawl; the seed picks one. The rest of the crawl is <see cref="IntroBody"/>.</summary>
     public static readonly string[] IntroOpeners =
     [
@@ -65,8 +63,6 @@ public static class StoryBook
         "Six of them are only names now. The seventh, {warden}, took the fold-craft and went below, and the stone has not stopped coming down since.",
         "You are a Delver. You follow the cord. Heal on what you break, and do not stop.",
     ];
-
-    // ---- floor title cards ---------------------------------------------------------------------
 
     public static readonly IReadOnlyList<CardDef> Cards =
     [
@@ -87,8 +83,6 @@ public static class StoryBook
         new("card-last-2", DepthBand.Last, "The Warden's Rest", "Nobody rests here. Someone has been standing a very long time."),
         new("card-last-3", DepthBand.Last, "The Bottom of the Hollow", "Falling stops. Everything else continues."),
     ];
-
-    // ---- lore notes ----------------------------------------------------------------------------
 
     public static readonly IReadOnlyList<NoteDef> Notes =
     [
@@ -151,8 +145,6 @@ public static class StoryBook
             "Seven went in. One cord came back to the surface, and the surface forgot to ask whose hand was on the end of it."),
     ];
 
-    // ---- grades, boss, death, ending -----------------------------------------------------------
-
     /// <summary>A line for the end of a floor, one for each overall grade (D to P).</summary>
     public static readonly IReadOnlyDictionary<OverallGrade, string> FloorComplete = new Dictionary<OverallGrade, string>
     {
@@ -189,8 +181,6 @@ public static class StoryBook
         "The fold-craft is in your hand, and it is warm, like something that has been waiting to be held. The last door stands open. Beyond it, the cord goes on.",
         "Seven went in. One cord came back. Whether you have sealed {hollow} or only opened it wider, the stone does not say.",
     ];
-
-    // ---- helpers -------------------------------------------------------------------------------
 
     /// <summary>Which band a floor belongs to. The first is Upper and the last is always Last; those between are Middle, then Lower, then Middle again.</summary>
     public static DepthBand BandOf(int floor, int floorCount)

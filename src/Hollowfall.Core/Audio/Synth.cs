@@ -176,8 +176,6 @@ public static class Synth
     /// <summary>Whether a sound is meant to repeat seamlessly.</summary>
     public static bool Loops(SoundId id) => id is SoundId.FireCrackle or SoundId.CatPurr || Beds.IsBed(id);
 
-    // ---- building blocks -----------------------------------------------------------------------
-
     private static float[] Mix(double seconds, Func<double, int, double> sample)
     {
         var data = new float[(int)(seconds * SampleRate)];

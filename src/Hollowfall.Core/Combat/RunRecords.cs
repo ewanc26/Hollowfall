@@ -59,8 +59,6 @@ public sealed class RunRecords
         return (true, previous);
     }
 
-    // ---- saving ---------------------------------------------------------------------------
-
     public string ToJson()
     {
         var seeds = new JsonObject();

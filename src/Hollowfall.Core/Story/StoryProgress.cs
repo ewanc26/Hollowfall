@@ -133,8 +133,6 @@ public sealed class StoryProgress
         return true;
     }
 
-    // ---- saving ----------------------------------------------------------------------------------
-
     public string ToJson()
     {
         var seeds = new JsonObject();

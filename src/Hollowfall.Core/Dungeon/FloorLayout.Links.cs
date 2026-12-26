@@ -136,8 +136,6 @@ public sealed partial class FloorLayout
         return FindRuns(_routes[linkIndex]).OrderByDescending(r => r.Length).FirstOrDefault();
     }
 
-    // ---- planning ---------------------------------------------------------------------------
-
     private void PlanLinks(SeededRandom rng)
     {
         int n = _links.Count;
@@ -276,8 +274,6 @@ public sealed partial class FloorLayout
         }
         return true;
     }
-
-    // ---- building ---------------------------------------------------------------------------
 
     private bool BuildGap(int linkIndex, Run run, LinkKind kind, GapHazard hazard, bool first, SeededRandom rng)
     {

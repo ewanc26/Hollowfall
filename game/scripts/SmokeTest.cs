@@ -846,8 +846,6 @@ public partial class SmokeTest : Node
         });
     }
 
-    // ---- gameplay checks driven through the real scene -------------------------------------------
-
     private static PlayerView Stand(Vec3 feet) => new(feet, feet + new Vec3(0, 1.62, 0), new Vec3(0, 0, -1), false, false);
 
     private static IEnumerable<T> Descendants<T>(Node root) where T : Node

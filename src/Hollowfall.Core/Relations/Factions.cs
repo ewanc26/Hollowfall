@@ -53,8 +53,6 @@ public readonly record struct Ripple(Faction Affected, double Weight);
 /// </summary>
 public static class FactionGraph
 {
-    // ---- tuning ---------------------------------------------------------------------------------
-
     /// <summary>Standing change for killing a member of a faction (before the ripple weight), for hurting one, and for helping one.</summary>
     public const double KillSize = -20;
     public const double HarmSize = -3;
@@ -81,8 +79,6 @@ public static class FactionGraph
     public static IEnumerable<Faction> Standable => Enum.GetValues<Faction>().Where(f => f != Faction.Delver);
 
     public static FactionInfo Info(Faction f) => All[(int)f];
-
-    // ---- stances --------------------------------------------------------------------------------
 
     private const Stance E = Stance.Enemy, H = Stance.Hostile, W = Stance.Wary, N = Stance.Neutral, F = Stance.Friendly, A = Stance.Ally;
 
@@ -114,8 +110,6 @@ public static class FactionGraph
         Stance.Hostile => -50,
         _ => -90,
     };
-
-    // ---- ripples --------------------------------------------------------------------------------
 
     // Weight times the act's size is the change. A negative weight on a negative act is a gain: the Folk fear the Hollow,
     // so a dead Husk makes them a little warmer, while the rest of the Hollow takes offence.

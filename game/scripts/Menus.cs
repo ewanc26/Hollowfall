@@ -196,8 +196,6 @@ public partial class Menus : CanvasLayer
         }
     }
 
-    // ---- showing and hiding -----------------------------------------------------------------
-
     public void Open(MenuScreen screen)
     {
         if (_current == MenuScreen.Controls || _current == MenuScreen.Settings) Save();
@@ -272,8 +270,6 @@ public partial class Menus : CanvasLayer
         _listenLeft -= delta;
         if (_listenLeft <= 0) CancelListening();
     }
-
-    // ---- building blocks --------------------------------------------------------------------
 
     private static Theme MakeTheme()
     {
@@ -351,8 +347,6 @@ public partial class Menus : CanvasLayer
         b.Pressed += onPress;
         return b;
     }
-
-    // ---- screens ----------------------------------------------------------------------------
 
     private Control BuildTitle()
     {
@@ -1049,8 +1043,6 @@ public partial class Menus : CanvasLayer
         };
         parent.AddChild(box);
     }
-
-    // ---- rebinding --------------------------------------------------------------------------
 
     private void BeginListening(GameAction action, Slot slot)
     {

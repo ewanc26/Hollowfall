@@ -143,8 +143,6 @@ public sealed partial class FloorLayout
         return layout;
     }
 
-    // ---- BSP -------------------------------------------------------------------------------
-
     private bool ContainsEntrance(Rect r) => r.Contains(EntranceX, EntranceZ);
 
     private Node Split(Rect r, int depth, SeededRandom rng)
@@ -187,8 +185,6 @@ public sealed partial class FloorLayout
         else return false;
         return true;
     }
-
-    // ---- rooms -----------------------------------------------------------------------------
 
     private void MakeRooms(Node node, SeededRandom rng)
     {
@@ -248,8 +244,6 @@ public sealed partial class FloorLayout
                     }
         EntranceRoom = _rooms[_roomAt[EntranceZ * Size + EntranceX]];
     }
-
-    // ---- corridors -------------------------------------------------------------------------
 
     private List<int> ConnectTree(Node node, SeededRandom rng)
     {
@@ -430,8 +424,6 @@ public sealed partial class FloorLayout
         }
         return secretCells;
     }
-
-    // ---- roles -----------------------------------------------------------------------------
 
     private void AssignRoles(SeededRandom rng)
     {

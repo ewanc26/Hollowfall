@@ -38,8 +38,6 @@ public class PortalTests
         return s;
     }
 
-    // ---- placement --------------------------------------------------------------------------
-
     [Fact]
     public void APortalSitsOnTheStruckWallFace()
     {
@@ -159,8 +157,6 @@ public class PortalTests
         Assert.Null(s.Teal);
     }
 
-    // ---- transforms -------------------------------------------------------------------------
-
     [Fact]
     public void PositionsMapThroughAndBack()
     {
@@ -211,8 +207,6 @@ public class PortalTests
         Assert.Equal(mapped.Y, tc.Y, 9);
         Assert.Equal(mapped.Z, tc.Z, 9);
     }
-
-    // ---- travel -----------------------------------------------------------------------------
 
     private static void Walk(PlayerBody body, PortalSystem portals, double mx, double mz, int ticks, Func<int, int, int, BlockType> world, ref Vec3 forward, List<Crossing>? log = null)
     {
@@ -358,8 +352,6 @@ public class PortalTests
         Assert.Null(s.TryCross(new Vec3(10.1, 11, 0.5), new Vec3(9.9, 11, 0.5), new Vec3(-3, 0, 0), East));
         Assert.Null(s.TryCross(new Vec3(9.9, 14.5, 0.5), new Vec3(10.1, 14.5, 0.5), new Vec3(3, 0, 0), East)); // above the opening
     }
-
-    // ---- rays -------------------------------------------------------------------------------
 
     [Fact]
     public void ARayWithNoPortalIsOneSegmentToTheWall()

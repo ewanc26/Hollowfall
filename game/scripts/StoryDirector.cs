@@ -67,8 +67,6 @@ public sealed class StoryDirector
 
     private string CloseHint => Loc.Tr("prompt.closeHint", InteractLabel(), MenuLabel());
 
-    // ---- notes --------------------------------------------------------------------------------
-
     /// <summary>
     /// Called every physics step with what the player pressed. Shows the prompt over a nearby note, opens it on Interact and
     /// returns the actions the rest of the game should see: the press that read a note (or closed a page) is used up, so it
@@ -124,8 +122,6 @@ public sealed class StoryDirector
     /// <summary>What the journal lists: every note read on this seed, with the floor it was found on.</summary>
     public IReadOnlyList<(string Floor, StoryNote Note)> Journal() =>
         [.. _plan.Journal(_progress.ReadIds(_seedName)).Select(n => (FloorLabel(n.Floor), n))];
-
-    // ---- the telling --------------------------------------------------------------------------
 
     /// <summary>Whether the opening has already been shown for this seed.</summary>
     public bool IntroSeen => _progress.IntroSeen(_seedName);

@@ -48,8 +48,6 @@ public class LootTests
         public ChestOpened Opened => Assert.Single(Events.OfType<ChestOpened>());
     }
 
-    // ---- the table ----------------------------------------------------------------------------
-
     [Fact]
     public void LootIsAPureFunctionOfTheSeedAndTheChest()
     {
@@ -165,8 +163,6 @@ public class LootTests
         Assert.Contains("+30 health", LootTable.Announce(LootTable.Make(LootKind.Health, LootRarity.Common), 30));
     }
 
-    // ---- every outcome applies ----------------------------------------------------------------
-
     [Fact]
     public void HealthLootBecomesAVialInTheBagAndRarityGivesMore()
     {
@@ -269,8 +265,6 @@ public class LootTests
         Assert.Equal(0, perks.ParryWindowBonus);
     }
 
-    // ---- the hooks themselves -----------------------------------------------------------------
-
     [Fact]
     public void CleanseRemovesHardDamageAndReportsHowMuch()
     {
@@ -300,8 +294,6 @@ public class LootTests
         Assert.Equal(30, v.Heal(30));
         Assert.Equal(0, v.HealFromHit(HitZone.Head, PlayerVitals.BloodRange + 1));
     }
-
-    // ---- through the simulation ---------------------------------------------------------------
 
     private static IEnumerable<(VoxelWorld World, DungeonSite Site, Spawn Chest)> RealChests()
     {
@@ -372,8 +364,6 @@ public class LootTests
         Assert.Equal(CombatSim.ParryWindowSeconds - Dt, plain.ParryWindowLeft, 6);
         Assert.Equal(1, plain.Vitals.HitHealScale);
     }
-
-    // ---- the pickup models --------------------------------------------------------------------
 
     [Fact]
     public void EveryKindOfLootHasAPickupModelThatGlowsAndIsSmall()

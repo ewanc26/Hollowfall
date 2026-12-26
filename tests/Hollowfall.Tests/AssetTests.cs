@@ -116,8 +116,6 @@ public class AssetTests
             Assert.Contains(GameIcons.RankIcon(r)!, GameIcons.RankIcons);
     }
 
-    // ---- fonts ------------------------------------------------------------------------------
-
     [Theory]
     [InlineData("ChakraPetch", "ChakraPetch-Bold.ttf")]
     [InlineData("ChakraPetch", "ChakraPetch-SemiBold.ttf")]
@@ -157,8 +155,6 @@ public class AssetTests
         Assert.Contains("config/icon=\"res://icon.svg\"", project);
         Assert.True(File.Exists(Path.Combine(Root, "game", "icon.svg")));
     }
-
-    // ---- controller styles ------------------------------------------------------------------
 
     [Fact]
     public void EveryFaceButtonHasADistinctGlyphInEveryStyle()

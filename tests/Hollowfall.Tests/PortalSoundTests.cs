@@ -39,8 +39,6 @@ public class PortalSoundTests
         return s;
     }
 
-    // ---- portal-aware sound -----------------------------------------------------------------
-
     [Fact]
     public void WithoutAPairASoundIsHeardWhereItIs()
     {
@@ -120,8 +118,6 @@ public class PortalSoundTests
         Assert.Contains(SoundId.PortalVeil, Enum.GetValues<SoundId>());
         Assert.True(SoundId.PortalVeil > SoundId.BedDungeonAshen); // appended after what came before it, per convention
     }
-
-    // ---- the non-colour cue -----------------------------------------------------------------
 
     [Fact]
     public void TealIsChevronsAndVioletIsDiamonds()

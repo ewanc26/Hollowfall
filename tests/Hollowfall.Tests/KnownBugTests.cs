@@ -30,8 +30,6 @@ public class KnownBugTests
     private static PlayerView Stand(double x, double y, double z) =>
         new(new Vec3(x, y, z), new Vec3(x, y + 1.62, z), new Vec3(0, 0, -1), false, false);
 
-    // ---- JSON loaders ------------------------------------------------------------------------
-
     [Fact]
     public void SettingsWithADuplicatedKeyStillLoad()
     {
@@ -50,8 +48,6 @@ public class KnownBugTests
     public void StoryProgressWithADuplicatedKeyStillLoads() =>
         Assert.NotNull(Hollowfall.Core.Story.StoryProgress.FromJson("{\"seeds\":{},\"seeds\":{}}"));
 
-    // ---- bindings ----------------------------------------------------------------------------
-
     [Fact]
     public void RebindingOntoALookAxisDoesNotLeaveLookUnbound()
     {
@@ -62,8 +58,6 @@ public class KnownBugTests
         Assert.Equal(Binding.Axis("RightX", -1), map.Get(GameAction.LookLeft, Slot.Gamepad));
         Assert.Equal(Binding.Key("Space"), map.Get(GameAction.Jump, Slot.KeyboardMouse));
     }
-
-    // ---- run records -------------------------------------------------------------------------
 
     [Fact]
     public void ImprovingARecordKeepsItsSeedFromBeingEvicted()
@@ -77,8 +71,6 @@ public class KnownBugTests
         r.Submit("newcomer", 0, weak, 100);
         Assert.NotNull(r.Best("keep", 0));
     }
-
-    // ---- interactables -----------------------------------------------------------------------
 
     [Fact]
     public void ATrapDoesNotHurtAPlayerOnTheFloorBelow()
@@ -170,8 +162,6 @@ public class KnownBugTests
         sim.Respawn();
         Assert.Equal(0, sim.KillsOn(0));
     }
-
-    // ---- combat sim --------------------------------------------------------------------------
 
     [Fact]
     public void StyleEarnedAfterARespawnStillCountsTowardTheFloorGrade()

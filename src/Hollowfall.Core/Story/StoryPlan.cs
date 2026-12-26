@@ -103,8 +103,6 @@ public sealed class StoryPlan
     private string Fill(string text) =>
         text.Replace("{hollow}", "the " + Name).Replace("{Hollow}", Title).Replace("{warden}", WardenName);
 
-    // ---- floors ----------------------------------------------------------------------------------
-
     private FloorCard ChooseCard(int floor, DepthBand band, HashSet<string> used)
     {
         string numeral = Roman[floor];
@@ -138,8 +136,6 @@ public sealed class StoryPlan
         }
         return run;
     }
-
-    // ---- reading it ------------------------------------------------------------------------------
 
     /// <summary>The floor's notes in reading order: a coherent run of up to three. Empty if the book ran out or the floor is out of range.</summary>
     public IReadOnlyList<StoryNote> RunFor(int floor) => floor >= 0 && floor < _runs.Count ? _runs[floor] : [];
