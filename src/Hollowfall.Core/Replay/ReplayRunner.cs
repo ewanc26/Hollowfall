@@ -61,8 +61,6 @@ public static class ReplayRunner
                Math.Abs(c.Seconds - replay.Result.Seconds) < 0.0015 && replay.EndTick == outcome.Ticks - 1;
     }
 
-    // ---- state fingerprint ------------------------------------------------------------------
-
     /// <summary>
     /// FNV-1a over the parts of the simulation that make a run what it was: time (as a tick count), vitals, style, floor progress,
     /// keys, portals, every enemy and projectile. Numbers are rounded to 1e-4 first so the value is the same on every machine.

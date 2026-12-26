@@ -153,8 +153,6 @@ public sealed class GameSettings
         Bindings = BindingMap.CreateDefault();
     }
 
-    // ---- saving ---------------------------------------------------------------------------
-
     public string ToJson()
     {
         var bindings = new JsonObject();
@@ -304,8 +302,6 @@ public sealed class GameSettings
 
         if (Bindings.Get(GameAction.Pause, Slot.KeyboardMouse) == null) Bindings.SetRaw(GameAction.Pause, Slot.KeyboardMouse, BindingMap.PauseKey);
     }
-
-    // ---- files ----------------------------------------------------------------------------
 
     /// <summary>Writes the settings atomically (temp file, then rename), so a crash never leaves half a file.</summary>
     public bool TrySave(string path)

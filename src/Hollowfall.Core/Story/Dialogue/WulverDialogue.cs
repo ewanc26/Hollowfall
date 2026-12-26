@@ -24,7 +24,6 @@ public static class WulverDialogue
 
     public const string GreetingReturn = "Ah. You again. The hill must have missed you, or I am flattering it.";
 
-    // ---- flags he remembers ----------------------------------------------------------------------
     public const string AskedWhoIAm = "askedWhoIAm";
     public const string HeardYew = "heardYew";
     public const string TookGift = "tookGift";
@@ -48,8 +47,6 @@ public static class WulverDialogue
 
     private static readonly DialogueCondition Hurt = HealthBelow(0.4);
     private static readonly DialogueCondition Veteran = Any(KillsAtLeast(25), FloorAtLeast(2));
-
-    // ---- the tree --------------------------------------------------------------------------------
 
     public static DialogueGraph Graph { get; } = Build();
 

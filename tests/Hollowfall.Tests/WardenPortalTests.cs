@@ -100,8 +100,6 @@ public class WardenPortalTests
         Assert.True(heading.Dot((target - exit.Frame.Center).Normalized()) > 0.99);
     }
 
-    // ---- the Warden in the simulation -------------------------------------------------------
-
     private static (VoxelWorld World, DungeonSite Site) FindSite()
     {
         for (long seed = 1; seed < 40; seed++)

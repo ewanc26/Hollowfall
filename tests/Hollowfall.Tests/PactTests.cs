@@ -15,8 +15,6 @@ public class PactTests
 {
     private const double Dt = 1.0 / 60;
 
-    // ---- offers -------------------------------------------------------------------------
-
     [Theory]
     [InlineData(0)]
     [InlineData(7)]
@@ -76,8 +74,6 @@ public class PactTests
         Assert.Single(a.Sim.PactsTaken);
         Assert.DoesNotContain(offer[0], a.Sim.PactOffer(1));
     }
-
-    // ---- the strength ladder ------------------------------------------------------------
 
     [Fact]
     public void BoonStrengthIsHalfBelowSavageFullFromSavageAndDoubleAtLegendary()
@@ -143,8 +139,6 @@ public class PactTests
         Run(a.Sim, a.View(), 1);
         Assert.Equal(1.5, a.Sim.Style.AwardScale, 6);
     }
-
-    // ---- burdens ------------------------------------------------------------------------
 
     [Fact]
     public void BloodswornsBurdenRaisesHardDamageAndItsBoonHealsParriesMoreAndRefundsTheCooldown()
@@ -277,8 +271,6 @@ public class PactTests
         v.ReduceMax(Pacts.HollowHeartHealthLoss);
         Assert.Equal(Pacts.MinMaxHealth, v.Max, 6);
     }
-
-    // ---- the run and the replay ----------------------------------------------------------
 
     [Fact]
     public void TwinGateGivesTheThirdSlotInPlayAndChargesPlacementsBelowBrutal()

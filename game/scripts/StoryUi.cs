@@ -346,8 +346,6 @@ public partial class StoryUi : CanvasLayer
         column.AddChild(_crawlHint);
     }
 
-    // ---- ambient pieces -----------------------------------------------------------------------
-
     /// <summary>Shows a floor title card after <paramref name="delay"/> seconds. A newer card replaces one that has not started.</summary>
     public void ShowCard(FloorCard card, double delay = 0)
     {
@@ -400,8 +398,6 @@ public partial class StoryUi : CanvasLayer
         _menuOpen = open;
         _ambient.Visible = !open;
     }
-
-    // ---- pages --------------------------------------------------------------------------------
 
     /// <summary>Opens the reading panel for a note and pauses the game.</summary>
     public void ShowNote(StoryNote note, string floorLabel, string closeHint)
@@ -568,8 +564,6 @@ public partial class StoryUi : CanvasLayer
         }
         Close();
     }
-
-    // ---- fades --------------------------------------------------------------------------------
 
     public override void _Process(double delta)
     {

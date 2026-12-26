@@ -170,8 +170,6 @@ public sealed class CombatSim
         }
     }
 
-    // ---- pacts ------------------------------------------------------------------------------
-
     private readonly List<PactKind> _pacts;
 
     /// <summary>The pacts taken this run, in the order they were taken. Each persists to every later floor.</summary>
@@ -319,8 +317,6 @@ public sealed class CombatSim
 
     private Func<int, int, int, BlockType> Blocks => _world.GetBlock;
 
-    // ---- main step --------------------------------------------------------------------------
-
     public void Tick(double dt, PlayerView view, PlayerActions actions)
     {
         Time += dt;
@@ -427,8 +423,6 @@ public sealed class CombatSim
         return enemy;
     }
 
-    // ---- floors and encounters --------------------------------------------------------------
-
     private void TrackFloor(PlayerView view)
     {
         int floor = _site.FloorIndexAt(view.Feet.X, view.Feet.Y + 0.1, view.Feet.Z);
@@ -494,8 +488,6 @@ public sealed class CombatSim
         var result = FloorRanking.Score(p.Targets, Time - p.StartTime - p.Paused, p.Kills, Style.TotalScore - p.StartStyle, p.Restarts);
         _events.Add(new FloorCompleted(floor, result, Time - p.StartTime - p.Paused));
     }
-
-    // ---- pits ---------------------------------------------------------------------------------
 
     /// <summary>Health a fall costs: a little on bare stone, more on spikes, none in water (where the cost is the long climb out).</summary>
     public static double FallDamage(GapHazard hazard) => hazard switch { GapHazard.Spikes => 20, GapHazard.Bare => 8, _ => 0 };
@@ -719,8 +711,6 @@ public sealed class CombatSim
         _collapsedCells.Clear();
     }
 
-    // ---- weapons ----------------------------------------------------------------------------
-
     public const double MortarCooldownSeconds = 1.4;
 
     private void FireMortar(PlayerView view)
@@ -920,8 +910,6 @@ public sealed class CombatSim
         OnDeath(e);
     }
 
-    // ---- parry ------------------------------------------------------------------------------
-
     private bool TryParry(PlayerView view)
     {
         var forward = view.Forward.Normalized();
@@ -978,8 +966,6 @@ public sealed class CombatSim
             _events.Add(new MeteorImpact(hit.Enemy.Id, hit.Speed, hit.Damage, points, hit.LongFall, MeteorTuning.SpeedKept));
         }
     }
-
-    // ---- enemies and projectiles ------------------------------------------------------------
 
     private void UpdateEnemy(Enemy e, double dt, PlayerView view)
     {

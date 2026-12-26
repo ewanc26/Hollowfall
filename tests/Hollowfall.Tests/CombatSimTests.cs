@@ -128,8 +128,6 @@ public class CombatSimTests
         return v with { Forward = f };
     }
 
-    // ---- shooting ---------------------------------------------------------------------------
-
     [Fact]
     public void RevolverHitsTheBodyHeadAndLegsForDifferentDamage()
     {
@@ -233,8 +231,6 @@ public class CombatSimTests
         Run(a.Sim, Aim(a.View(), new Vec3(a.X + 3, a.Y + 2.1, a.Z)), 1, new PlayerActions(true, false, false));
         Assert.Equal(h + 30, a.Sim.Vitals.Health, 3); // head hit up close (the warden is 2.3 tall)
     }
-
-    // ---- enemies ----------------------------------------------------------------------------
 
     [Fact]
     public void HusksCloseInTelegraphThenHit()
@@ -428,8 +424,6 @@ public class CombatSimTests
         Assert.Equal(Play(), Play());
     }
 
-    // ---- encounters and floors --------------------------------------------------------------
-
     private static (VoxelWorld World, DungeonSite Site, CombatSim Sim, Room Room) FindEncounter()
     {
         for (long seed = 1; seed < 15; seed++)
@@ -556,8 +550,6 @@ public class CombatSimTests
         Assert.Equal(0, sim.KillsOn(0));
         Assert.True(sim.EnemiesOn(0) > 0);
     }
-
-    // ---- portals ----------------------------------------------------------------------------
 
     private static void LinkEastAndWest(Arena a, out Vec3 eastWall, out Vec3 westWall)
     {

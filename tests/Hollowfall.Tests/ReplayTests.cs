@@ -114,8 +114,6 @@ public class ReplayTests
         Assert.Equal(DescendTick, run.Replay.EndTick);
     }
 
-    // ---- recording and the format -----------------------------------------------------------
-
     [Fact]
     public void QuantisedFramesAreStableAndSurviveTheirOwnView()
     {
@@ -203,8 +201,6 @@ public class ReplayTests
         Assert.Null(rec.Finish("seed", 0, 0, 0, new FloorRecord(OverallGrade.A, 10, 30)));
     }
 
-    // ---- determinism ------------------------------------------------------------------------
-
     [Fact]
     public void TheSameSeedAndInputsGiveTheSameFinalState()
     {
@@ -287,8 +283,6 @@ public class ReplayTests
         Assert.False(ReplayRunner.Verify(old, sc.Build().World, out _));
     }
 
-    // ---- loading damaged data ---------------------------------------------------------------
-
     private static byte[] Sealed(List<byte> body)
     {
         uint sum = ReplayCodec.Fnv32(body);
@@ -348,8 +342,6 @@ public class ReplayTests
 
         Assert.False(ReplayCodec.TryDecode(new byte[ReplayCodec.MaxFileBytes + 1], out _));
     }
-
-    // ---- the store --------------------------------------------------------------------------
 
     private static string TempDir() => Path.Combine(Path.GetTempPath(), "hollowfall-replays-" + Guid.NewGuid().ToString("N"));
 
@@ -464,8 +456,6 @@ public class ReplayTests
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
-
-    // ---- ghosts -----------------------------------------------------------------------------
 
     [Fact]
     public void AGhostFollowsTheRecordedFeetOverTheFloor()

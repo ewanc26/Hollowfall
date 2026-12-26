@@ -7,8 +7,6 @@ namespace Hollowfall.Core.Relations;
 /// </summary>
 public sealed class Memory
 {
-    // ---- tuning ---------------------------------------------------------------------------------
-
     /// <summary>Anger gained from being hurt (plus a share of the health lost) and fear gained (less for the brave).</summary>
     public const double AngerPerHurt = 0.4;
     public const double FearPerHurt = 0.3;

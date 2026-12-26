@@ -312,8 +312,6 @@ public static class ModelCatalog
         return m.Anchor("core", V(0, 1.65, -0.35)).Anchor("eye", V(0, 2.07, -0.2)).Build();
     }
 
-    // ---- projectiles -------------------------------------------------------------------------------
-
     private static LowPolyModel BuildOrb(string id)
     {
         var m = new ModelBuilder(id);
@@ -340,8 +338,6 @@ public static class ModelCatalog
             .Part("gem", V(0, 0.085, -0.02));
         return m.Anchor("muzzle", V(0, 0.04, -0.34)).Build();
     }
-
-    // ---- dungeon props -----------------------------------------------------------------------------
 
     private static LowPolyModel BuildChest()
     {
@@ -427,8 +423,6 @@ public static class ModelCatalog
             .Part("seal", V(0, 0.16, 0));
         return m.Build();
     }
-
-    // ---- the Folk, a wanderer and vermin ---------------------------------------------------------------------------
 
     // Brownie: a small, shy household helper in a ragged hood, big ears and an apron.
     private static LowPolyModel BuildBrownie()

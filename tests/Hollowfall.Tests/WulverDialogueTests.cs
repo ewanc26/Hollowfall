@@ -264,8 +264,6 @@ public class WulverTreeTests
         Assert.Equal(SoundId.WulverGreeting + 1, SoundId.WulverGift);
     }
 
-    // ---- exploring every path ----------------------------------------------------------------------
-
     private static readonly string[] Seeds = ["voxel", "ewan", "Èoghann", "Ewan-Croft", "ewanc26", "hollow"];
 
     private static IEnumerable<DialogueContext> Contexts()

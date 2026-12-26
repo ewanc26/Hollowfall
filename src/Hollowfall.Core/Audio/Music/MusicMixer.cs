@@ -25,8 +25,6 @@ public sealed class MusicMixer
     /// <summary>How hard the fight is, 0 to 1, from the last state.</summary>
     public double Intensity { get; private set; }
 
-    // ---- the pure rule -----------------------------------------------------------------------
-
     /// <summary>How hard a fight is, 0 to 1: a base, the enemies close, the style rank and a locked-door encounter. The boss is always 1.</summary>
     public static double IntensityOf(MusicState s)
     {
@@ -110,8 +108,6 @@ public sealed class MusicMixer
             for (int i = 0; i < LayerCount; i++) t[i] /= worst;
         return t;
     }
-
-    // ---- the smoother ------------------------------------------------------------------------
 
     /// <summary>The smoothed gain of a layer, before the duck, the pause and the start fade.</summary>
     public double Smoothed(MusicLayer layer) => _layer[(int)layer];

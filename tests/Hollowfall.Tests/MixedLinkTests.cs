@@ -41,8 +41,6 @@ public class MixedLinkTests
     private static IEnumerable<(DungeonSite Site, int Floor, FloorLayout Layout)> AllFloors() =>
         Sites.Value.SelectMany(s => s.Site.Floors.Select((f, k) => (s.Site, k, f)));
 
-    // ---- the guarantees -----------------------------------------------------------------------
-
     [Fact]
     public void EveryRoomHasAnExitGapAndAnEntranceHallway()
     {
@@ -271,8 +269,6 @@ public class MixedLinkTests
         }
     }
 
-    // ---- the mix --------------------------------------------------------------------------------
-
     private static (int Corridor, int Portal, int Shaft, int Secret) Count(FloorLayout l) =>
         (l.Links.Count(x => x.Kind == LinkKind.Corridor), l.Links.Count(x => x.Kind == LinkKind.PortalGap),
          l.Links.Count(x => x.Kind == LinkKind.ShaftGap), l.Links.Count(x => x.Kind == LinkKind.SecretDoor));
@@ -331,8 +327,6 @@ public class MixedLinkTests
         Assert.Equal(a.Gaps.Select(g => (g.LinkIndex, g.Kind, g.Hazard, g.SpanLength)), b.Gaps.Select(g => (g.LinkIndex, g.Kind, g.Hazard, g.SpanLength)));
     }
 
-    // ---- cells around the gaps ------------------------------------------------------------------
-
     [Fact]
     public void DoorsStandAtTheRoomEndOfEveryHallwayAndNothingSpawnsInTheGaps()
     {
@@ -377,8 +371,6 @@ public class MixedLinkTests
                 Assert.True(l.CellAt(room.CenterX, room.CenterZ) is CellKind.Floor, "a room's centre stays open floor");
             }
     }
-
-    // ---- props, map and notes -----------------------------------------------------------------
 
     [Fact]
     public void EveryPitEdgeIsLitAndTorchesStayOnTheWalls()
@@ -435,8 +427,6 @@ public class MixedLinkTests
         }
         Assert.True(behindGaps > 5, $"only {behindGaps} notes lie behind a gap");
     }
-
-    // ---- falling in, and the first hints --------------------------------------------------------
 
     private const double Dt = 1.0 / 60;
 

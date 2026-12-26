@@ -65,8 +65,6 @@ public class MeteorTests
 
     private static List<MeteorImpact> Impacts(IEnumerable<CombatEvent> events) => [.. events.OfType<MeteorImpact>()];
 
-    // ---- thresholds -----------------------------------------------------------------------------
-
     [Fact]
     public void BelowTheSpeedThresholdNothingHappens()
     {
@@ -110,8 +108,6 @@ public class MeteorTests
         Assert.Empty(Impacts(far.Cross(30)));
     }
 
-    // ---- the window -----------------------------------------------------------------------------
-
     [Fact]
     public void TheWindowStaysOpenForPointSixSecondsThenExpires()
     {
@@ -140,8 +136,6 @@ public class MeteorTests
         Assert.Empty(Impacts(rig.Run(10, rig.View(new Vec3(30, 0, 0))))); // speed back, but the window is gone
         Assert.Equal(1000, enemy.Health);
     }
-
-    // ---- damage, style, safety ------------------------------------------------------------------
 
     [Theory]
     [InlineData(18, 45)]
@@ -237,8 +231,6 @@ public class MeteorTests
         Assert.Contains(events, e => e is EnemyKilled k && k.Id == enemy.Id);
         Assert.True(rig.Sim.Style.TotalScore > 180);
     }
-
-    // ---- cooldown and lockout ------------------------------------------------------------------
 
     [Fact]
     public void OnlyOneEnemyIsHitPerCooldown()
@@ -346,8 +338,6 @@ public class MeteorTests
         Assert.True(impacts.Count <= maxHits, $"{impacts.Count} hits in {Seconds}s, at most {maxHits} allowed"); // ...but not every pass
         Assert.True(impacts.Count < crossings);
     }
-
-    // ---- wiring ---------------------------------------------------------------------------------
 
     [Fact]
     public void TheImpactHasItsOwnSound()

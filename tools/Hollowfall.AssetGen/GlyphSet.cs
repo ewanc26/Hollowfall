@@ -208,8 +208,6 @@ public static class GlyphSet
         }
     }
 
-    // ---- gamepad ----------------------------------------------------------------------------------
-
     private static string FaceButton(string colour, string letter) => Svg(64, 64, $"""
         <circle cx="32" cy="32" r="27" fill="{colour}"/>
         <circle cx="32" cy="32" r="27" fill="none" stroke="#000000" stroke-opacity=".28" stroke-width="3"/>
@@ -276,8 +274,6 @@ public static class GlyphSet
             """);
     }
 
-    // ---- mouse ------------------------------------------------------------------------------------
-
     private static string Mouse(string? part)
     {
         string highlight = part switch
@@ -295,8 +291,6 @@ public static class GlyphSet
             {Stroke("M18 26 H46 M32 8 V26", Dim, 2.5)}
             """);
     }
-
-    // ---- icons ------------------------------------------------------------------------------------
 
     /// <summary>
     /// A portal drawn as a chamfered gate: a double-edged frame with cut corners and a slanted shimmer inside. Deliberately
@@ -317,8 +311,6 @@ public static class GlyphSet
                $"""<path d="{Outline(inner + stroke / 2, c * 0.55)}" fill="none" stroke="{colour}" stroke-opacity=".55" stroke-width="{F(Math.Max(1, stroke / 4))}" stroke-linejoin="miter"/>""" +
                Stroke($"M{F(cx - w * 0.16)} {F(cy + h * 0.2)} L{F(cx + w * 0.16)} {F(cy - h * 0.2)} M{F(cx - w * 0.02)} {F(cy + h * 0.28)} L{F(cx + w * 0.3)} {F(cy - h * 0.12)}", "#ffffff", Math.Max(1.5, w * 0.075), " stroke-opacity=\".5\"");
     }
-
-    // ---- app icon, banner -------------------------------------------------------------------------
 
     private static string AppIcon() => Svg(128, 128, $"""
         <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1f2b"/><stop offset="1" stop-color="#0d0e13"/></linearGradient></defs>

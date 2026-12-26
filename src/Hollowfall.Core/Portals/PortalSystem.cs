@@ -183,8 +183,6 @@ public sealed class PortalSystem
     /// <summary>Takes the Warden's pair down. The player's pair works again.</summary>
     public void CloseWarden() => _warden = null;
 
-    // ---- placement --------------------------------------------------------------------------
-
     /// <summary>
     /// Fires a portal along a ray. The 1 x 2 opening is fitted to the struck surface: both blocks behind it must
     /// be portalable and both cells in front of it open. On a floor or ceiling its long side points the way
@@ -323,8 +321,6 @@ public sealed class PortalSystem
         var centre = new Vec3((c0.X + c1.X) / 2.0 + 0.5, (c0.Y + c1.Y) / 2.0 + 0.5, (c0.Z + c1.Z) / 2.0 + 0.5) + normal * 0.5;
         return new Portal(color, new Frame(centre, right, up, normal), [c0, c1], n);
     }
-
-    // ---- collision and travel ---------------------------------------------------------------
 
     /// <summary>The world as a walking body should see it: the blocks behind a portal's opening are empty, so you can step in.</summary>
     public Func<int, int, int, BlockType> WithHoles(Func<int, int, int, BlockType> blockAt)
